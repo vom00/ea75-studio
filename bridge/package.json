@@ -1,6 +1,7 @@
 {
   "name": "ea75-studio-bridge",
   "private": true,
+  "license": "MIT",
   "version": "0.1.0",
   "type": "module",
   "description": "Serves the built EA75 Studio app and relays a few OpenRGB SDK requests. Node built-ins only.",

@@ -5,8 +5,10 @@
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 const require = createRequire(import.meta.url);
-const { chromium } = require('C:/Users/Vyom/AppData/Local/npm-cache/_npx/a1722018f28f9df2/node_modules/playwright-core');
-const AXE = 'C:/Users/Vyom/AppData/Local/npm-cache/_npx/0f94ee7615faf582/node_modules/axe-core/axe.min.js';
+const { chromium } = require(process.env.PLAYWRIGHT_CORE ?? 'playwright-core');
+// Installed Chrome by default; set CHROME to use another Chromium build.
+const BROWSER = process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' };
+const AXE = (process.env.AXE_CORE ?? require.resolve('axe-core/axe.min.js'));
 const out = process.argv[2] ?? 'design/shots/phase5b';
 fs.mkdirSync(out, { recursive: true });
 const BRIDGE = 'http://127.0.0.1:5176';
@@ -16,7 +18,7 @@ const before = await status();
 if (!before.openrgb.connected) throw new Error('Connect the bridge to OpenRGB first.');
 const r = { openrgb: before.openrgb };
 
-const b = await chromium.launch({ executablePath: 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe' });
+const b = await chromium.launch({ ...BROWSER });
 try {
   const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } });
   const p = await ctx.newPage();

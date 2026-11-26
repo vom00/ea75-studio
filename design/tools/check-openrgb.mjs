@@ -6,8 +6,10 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import net from 'node:net';
 const require = createRequire(import.meta.url);
-const { chromium } = require('C:/Users/Vyom/AppData/Local/npm-cache/_npx/a1722018f28f9df2/node_modules/playwright-core');
-const AXE = 'C:/Users/Vyom/AppData/Local/npm-cache/_npx/0f94ee7615faf582/node_modules/axe-core/axe.min.js';
+const { chromium } = require(process.env.PLAYWRIGHT_CORE ?? 'playwright-core');
+// Installed Chrome by default; set CHROME to use another Chromium build.
+const BROWSER = process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' };
+const AXE = (process.env.AXE_CORE ?? require.resolve('axe-core/axe.min.js'));
 const out = process.argv[2] ?? 'design/shots/phase5b';
 fs.mkdirSync(out, { recursive: true });
 const r = { steps: [] };
@@ -22,7 +24,7 @@ const bridgeLog = [];
 const start = (args) => { const k = spawn(process.execPath, args, { stdio: ['ignore', 'pipe', 'pipe'] }); k.stdout.on('data', (d) => bridgeLog.push(String(d).trim())); k.stderr.on('data', (d) => bridgeLog.push(String(d).trim())); kids.push(k); return k; };
 const api = async (path) => (await fetch(`http://127.0.0.1:5176${path}`)).json();
 
-const b = await chromium.launch({ executablePath: 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe' });
+const b = await chromium.launch({ ...BROWSER });
 try {
   const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } });
   const p = await ctx.newPage();

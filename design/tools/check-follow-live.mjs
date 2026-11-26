@@ -7,7 +7,9 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import net from 'node:net';
 const require = createRequire(import.meta.url);
-const { chromium } = require('C:/Users/Vyom/AppData/Local/npm-cache/_npx/a1722018f28f9df2/node_modules/playwright-core');
+const { chromium } = require(process.env.PLAYWRIGHT_CORE ?? 'playwright-core');
+// Installed Chrome by default; set CHROME to use another Chromium build.
+const BROWSER = process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' };
 const out = process.argv[2] ?? 'design/shots/phase5c';
 fs.mkdirSync(out, { recursive: true });
 const r = {};
@@ -18,7 +20,7 @@ const bridge = spawn(process.execPath, ['bridge/server.ts', '--no-app'], { stdio
 for (let i = 0; i < 50 && (await free(5176)); i++) await new Promise((x) => setTimeout(x, 100));
 const wait = (ms) => new Promise((x) => setTimeout(x, ms));
 
-const b = await chromium.launch({ executablePath: 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe' });
+const b = await chromium.launch({ ...BROWSER });
 try {
   const p = await (await b.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
   const errors = [];

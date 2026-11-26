@@ -4,12 +4,19 @@ A clean-room configurator for the EPOMAKER x AULA **EA75 Max**, written from the
 [analysis/PROTOCOL.md](analysis/PROTOCOL.md). It runs as a local web page in Chrome or Edge and talks to the keyboard
 over WebHID. No code, images or UI were taken from the maker's app.
 
+> **Unofficial.** This project is not made, endorsed or supported by EPOMAKER or AULA. The product names are used
+> only to say which keyboard it works with. It changes settings stored on your keyboard; use it at your own risk
+> (see [LICENSE](LICENSE)). It never sends firmware, bootloader or reset commands (see [Safety](#safety)).
+
 ## Launch
 
-You need Node.js 24 or newer and Chrome or Edge, with the keyboard plugged in by **USB cable**.
+You need Node.js 24 or newer and Chrome or Edge, with the keyboard plugged in by **USB cable**. The installer and
+the scripts are for Windows; the web app itself runs wherever Chrome or Edge has WebHID.
+
+From the folder you cloned or downloaded:
 
 ```powershell
-cd ~\ea75-studio\app
+cd app
 ```
 
 ```powershell
@@ -50,8 +57,12 @@ The first time, click **Connect** and pick the keyboard. Chrome asks again here 
 address from the dev server. [design/APP-SHAPE.md](design/APP-SHAPE.md) explains why this was chosen over Electron
 or Tauri.
 
-The test scripts in `design/tools/` start their own bridge on port 5176. Stop the installed one first, and start it
-again afterwards:
+The browser checks in `design/tools/` use Playwright and axe-core, which are not in the app's packages. Install them
+once with `npm install --prefix . --no-save playwright-core axe-core` in the repository folder, or point `PLAYWRIGHT_CORE` and
+`AXE_CORE` at copies you already have. They drive your installed Chrome; set `CHROME` to use another Chromium build.
+
+Some of these scripts start their own bridge on port 5176. Stop the installed one first, and start it again
+afterwards:
 
 ```powershell
 Stop-ScheduledTask 'EA75 Studio bridge'
@@ -102,16 +113,16 @@ always leaves the EA75 out, and it never saves anything to a device. See [bridge
 | `node cli/ea75.ts light <mode> <hex> <rainbow 0/1> <bright> <speed> [dir]` | Sets an effect |
 | `node cli/ea75.ts dry <command…>` | Prints the packets a command would send, sends nothing |
 | `node cli/hwtest.ts <modes|bright|dir|stream|streamcheck|config|screen>` | The real-keyboard checks used for the report below; always restores your effect at the end. `config` re-sends the options, main layer and macro your keyboard already has; `screen` uploads a test picture (four color bands) |
-| `node cli/capture-extract.ts` | Rebuilds `test/fixtures/captured.json` from the hook log of the maker's app (`analysis/captures/`) |
+| `node cli/capture-extract.ts` | Rebuilds `test/fixtures/captured.json` from a hook log of the maker's app (`analysis/captures/`; the raw logs are not in the repository, the extracted cases are) |
 | `node cli/screen-test-image.ts` / `node cli/screen-capture.ts` | Write the test GIF for the maker's app / rebuild its captured screen upload, render the frames and compare with ours |
 
 ## Parity with the maker's app
 
 Feature list from [analysis/FEATURES.md](analysis/FEATURES.md). **App** = works in this app (checked in Demo mode
-in the browser). **Keyboard** = sent to your EA75 Max and confirmed by its acks, the commit checksum and a read-back of
+in the browser). **Keyboard** = sent to a real EA75 Max and confirmed by its acks, the commit checksum and a read-back of
 the LED colors. **Pass (acked)** = acks and checksum only, because the keyboard has no way to read that setting back;
 for these, our packets are also byte-identical to the ones the maker's app sent for the same setting (captured with
-a passive hook while it ran). "Not sent" means the app builds the packets but they have never gone to your keyboard.
+a passive hook while it ran). "Not sent" means the app builds the packets but they have never gone to a real keyboard.
 
 | Maker's app feature | App | Keyboard | Notes |
 |---|---|---|---|
@@ -138,7 +149,7 @@ a passive hook while it ran). "Not sent" means the app builds the packets but th
 | Settings: sleep, key response | Pass | **Pass** (acked) | No Sleep, 1 min, levels 1 and 2 captured; 5 / 30 min and levels 3–5 follow the menu order [unverified] |
 | Profiles: save, load, rename, import / export | Pass | — | Kept in the app, as in the maker's app |
 | Profiles: load and send | Pass | Mostly | Lighting, settings, main layer, macros and screen are verified; the Fn layer part is not |
-| Firmware update, factory reset, reset keyboard | Refused | Never sent | Your rule; refused in code and covered by unit tests |
+| Firmware update, factory reset, reset keyboard | Refused | Never sent | Project rule; refused in code and covered by unit tests |
 
 Added beyond the maker's app: to-scale keyboard with brush, eraser, marquee and zone select, gradients across a
 selection, live preview on the keyboard before saving, HSV wheel with hex / RGB fields, screen eyedropper, recent colors
@@ -163,7 +174,7 @@ Everything here is marked [unverified] in [analysis/PROTOCOL.md](analysis/PROTOC
 - **Clock on the screen.** The packet is byte-for-byte what the maker's app sends; whether the screen shows the right
   time needs a look at it.
 - **The black moment when an animation starts over.**
-  - Seen on your keyboard with a 6-frame, 0.6 s GIF.
+  - Seen on a real keyboard with a 6-frame, 0.6 s GIF.
   - The decoded frames have no black frame, and our upload matches the maker's byte for byte (all but the unexplained
     `04 72` argument), so it looks like the keyboard's own player [unverified].
   - Not checked: whether the maker's app shows the same. "Times per loop" on the Screen page makes the moment rarer.
@@ -173,7 +184,7 @@ Everything here is marked [unverified] in [analysis/PROTOCOL.md](analysis/PROTOC
 - **Open a program, open a website, type text from a key.** On this keyboard those are done by the maker's app running
   in the background: the key sends a code and the app acts on it. A web page can't run in the background like that.
   The Key mapping page says so and suggests a macro for typed text.
-- **Firmware update, bootloader, factory reset, reset keyboard.** Blocked by your rule and refused in code. Use the
+- **Firmware update, bootloader, factory reset, reset keyboard.** Blocked by a project rule and refused in code. Use the
   maker's tools for those, or the keyboard's own key combination.
 - **Settings over the 2.4G receiver.** The dongle uses a different transport that hasn't been checked on this keyboard.
   The app says "Settings need the USB cable" when it only sees the receiver. Battery level (read over the dongle) is not
@@ -183,3 +194,7 @@ Everything here is marked [unverified] in [analysis/PROTOCOL.md](analysis/PROTOC
 - **Per-application profile switching.** The maker's database has an `app` column but no UI for it; the web app can't
   see which program is in front anyway.
 - **XML import/export in the maker's format.** Profiles and the whole setup export as JSON instead.
+
+## Licence
+
+MIT, see [LICENSE](LICENSE). The libraries the app uses (React, Motion, three.js, gifenc) are MIT too.

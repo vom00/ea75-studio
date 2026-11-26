@@ -8,13 +8,15 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 const require = createRequire(import.meta.url);
-const { chromium } = require('C:/Users/Vyom/AppData/Local/npm-cache/_npx/a1722018f28f9df2/node_modules/playwright-core');
+const { chromium } = require(process.env.PLAYWRIGHT_CORE ?? 'playwright-core');
+// Installed Chrome by default; set CHROME to use another Chromium build.
+const BROWSER = process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' };
 const out = process.argv[2] ?? 'design/shots/deploy';
 fs.mkdirSync(out, { recursive: true });
 const BASE = 'http://127.0.0.1:5176';
 const r = {};
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'ea75-installed-'));
-const ctx = await chromium.launchPersistentContext(profile, { executablePath: 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', viewport: { width: 1440, height: 900 } });
+const ctx = await chromium.launchPersistentContext(profile, { ...BROWSER, viewport: { width: 1440, height: 900 } });
 try {
   const p = ctx.pages()[0] ?? await ctx.newPage();
   const errors = [];

@@ -7,9 +7,9 @@ import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const require = createRequire(import.meta.url);
-const { chromium } = require('C:/Users/Vyom/AppData/Local/npm-cache/_npx/a1722018f28f9df2/node_modules/playwright-core');
-const AXE = readFileSync('C:/Users/Vyom/AppData/Local/npm-cache/_npx/0f94ee7615faf582/node_modules/axe-core/axe.min.js', 'utf8');
-const CHROME = 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe';
+const { chromium } = require(process.env.PLAYWRIGHT_CORE ?? 'playwright-core');
+const AXE = readFileSync((process.env.AXE_CORE ?? require.resolve('axe-core/axe.min.js')), 'utf8');
+const BROWSER = process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' };
 
 const out = process.argv[2] ?? 'design/shots/baseline';
 const base = process.argv[3] ?? 'http://localhost:5175/';
@@ -22,7 +22,7 @@ const PAGES = [
 ];
 const WIDTHS = [[1024, 768], [1440, 900]];
 
-const browser = await chromium.launch({ executablePath: CHROME, headless: true });
+const browser = await chromium.launch({ ...BROWSER, headless: true });
 const report = { base, widths: WIDTHS.map(w => w[0]), pages: {}, checks: {} };
 
 for (const [w, h] of WIDTHS) {

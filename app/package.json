@@ -1,6 +1,7 @@
 {
   "name": "ea75-studio",
   "private": true,
+  "license": "MIT",
   "version": "0.1.0",
   "type": "module",
   "description": "Clean-room configurator for the EPOMAKER x AULA EA75 Max (WebHID, Chrome/Edge).",

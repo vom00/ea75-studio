@@ -3,8 +3,10 @@
 //   node design/tools/check-reduced.mjs
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { chromium } = require('C:/Users/Vyom/AppData/Local/npm-cache/_npx/a1722018f28f9df2/node_modules/playwright-core');
-const b = await chromium.launch({ executablePath: 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe' });
+const { chromium } = require(process.env.PLAYWRIGHT_CORE ?? 'playwright-core');
+// Installed Chrome by default; set CHROME to use another Chromium build.
+const BROWSER = process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' };
+const b = await chromium.launch({ ...BROWSER });
 const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
 const p = await ctx.newPage();
 const errors = []; p.on('pageerror', (e) => errors.push(String(e)));

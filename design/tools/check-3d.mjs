@@ -8,8 +8,10 @@ import fs from 'node:fs';
 import zlib from 'node:zlib';
 import path from 'node:path';
 const require = createRequire(import.meta.url);
-const { chromium } = require('C:/Users/Vyom/AppData/Local/npm-cache/_npx/a1722018f28f9df2/node_modules/playwright-core');
-const AXE = 'C:/Users/Vyom/AppData/Local/npm-cache/_npx/0f94ee7615faf582/node_modules/axe-core/axe.min.js';
+const { chromium } = require(process.env.PLAYWRIGHT_CORE ?? 'playwright-core');
+// Installed Chrome by default; set CHROME to use another Chromium build.
+const BROWSER = process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' };
+const AXE = (process.env.AXE_CORE ?? require.resolve('axe-core/axe.min.js'));
 const out = process.argv[2] ?? 'design/shots/phase5a';
 fs.mkdirSync(out, { recursive: true });
 const r = {};
@@ -24,7 +26,7 @@ for (const f of fs.readdirSync(path.join(dist, 'assets')).filter((f) => f.endsWi
   r.bundle[f] = { main: f === mainName, kB: +(buf.length / 1000).toFixed(1), gzipKB: +(zlib.gzipSync(buf).length / 1000).toFixed(1), hasThree: buf.includes('WebGLRenderer') };
 }
 
-const b = await chromium.launch({ executablePath: 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe' });
+const b = await chromium.launch({ ...BROWSER });
 const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } });
 const p = await ctx.newPage();
 const errors = [];

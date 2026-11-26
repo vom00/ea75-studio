@@ -2,9 +2,11 @@
 // hover brush, paint-stroke frame times. Demo mode only.
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { chromium } = require('C:/Users/Vyom/AppData/Local/npm-cache/_npx/a1722018f28f9df2/node_modules/playwright-core');
+const { chromium } = require(process.env.PLAYWRIGHT_CORE ?? 'playwright-core');
+// Installed Chrome by default; set CHROME to use another Chromium build.
+const BROWSER = process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' };
 const shot = process.argv[2];
-const b = await chromium.launch({ executablePath: 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe' });
+const b = await chromium.launch({ ...BROWSER });
 const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
 const errors = []; p.on('pageerror', e => errors.push(String(e)));
 await p.goto('http://localhost:5175/', { waitUntil: 'networkidle' });

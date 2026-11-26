@@ -1,8 +1,10 @@
 // One-off measurements for the audit: colour-wheel redraw cost, where the picker sits at 1024, legend sizes on screen.
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { chromium } = require('C:/Users/Vyom/AppData/Local/npm-cache/_npx/a1722018f28f9df2/node_modules/playwright-core');
-const b = await chromium.launch({ executablePath: 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe' });
+const { chromium } = require(process.env.PLAYWRIGHT_CORE ?? 'playwright-core');
+// Installed Chrome by default; set CHROME to use another Chromium build.
+const BROWSER = process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' };
+const b = await chromium.launch({ ...BROWSER });
 const out = {};
 for (const w of [1024, 1440]) {
   const p = await b.newPage({ viewport: { width: w, height: w === 1024 ? 768 : 900 } });
