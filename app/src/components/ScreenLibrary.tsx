@@ -7,8 +7,9 @@ import { okToSend } from './firstSend.ts';
 import { uploadScreen } from '../lib/actions.ts';
 import { device, useDevice } from '../lib/device.ts';
 import { buildBlob } from '../lib/lcdBlob.ts';
+import { decodeFile, screen } from '../lib/lcd.ts';
 import { repeated } from '../lib/screenLoop.ts';
-import { PH, PW, deleteAnimation, framesHash, loadFrames, loadLibrary, renameAnimation, setOnKeyboard, touchUploaded, useLibrary } from '../lib/screenLibrary.ts';
+import { PH, PW, deleteAnimation, fitFrames, saveAnimation, framesHash, loadFrames, loadLibrary, renameAnimation, setOnKeyboard, touchUploaded, useLibrary } from '../lib/screenLibrary.ts';
 import type { SavedAnim, SavedFrame } from '../lib/screenLibrary.ts';
 
 const reduced = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -116,7 +117,36 @@ export function ScreenLibrary(p: {
   const lib = useLibrary();
   const { conn, busy } = useDevice();
   const canUpload = conn.kind === 'connected' && conn.hasLcd && !busy;
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [adding, setAdding] = useState<string | null>(null);
   useEffect(() => { void loadLibrary(); }, []);
+
+  // Each file becomes its own entry, named after the file. Nothing goes to the keyboard.
+  const addFiles = async (files: FileList | null) => {
+    const list = Array.from(files ?? []);
+    if (!list.length) return;
+    const { fit, rotate, bg, dither } = screen.get();
+    let added = 0;
+    try {
+      for (const [n, f] of list.entries()) {
+        setAdding(`Adding ${n + 1} of ${list.length}`);
+        try {
+          const all = await decodeFile(f, fit, rotate, bg, 2000);
+          if (!all.length) continue;
+          const frames = fitFrames(all);
+          await saveAnimation({ name: f.name.replace(/\.[^.]+$/, '').slice(0, 40), frames, repeat: 1, dither, uploaded: false });
+          added++;
+          if (all.length > frames.length) device.log('info', `"${f.name}" had ${all.length} frames; kept ${frames.length} evenly spaced so it still plays in full.`);
+        } catch (e) {
+          device.log('error', `Couldn't read "${f.name}": ${(e as Error).message}`);
+        }
+      }
+      device.log('ok', `Added ${added} animation${added === 1 ? '' : 's'} to the list.`);
+    } finally {
+      setAdding(null);
+      if (fileRef.current) fileRef.current.value = '';
+    }
+  };
 
   const editorHash = p.editor.frames.length ? framesHash(p.editor.frames, p.editor.repeat) : null;
   const editorSaved = !!editorHash && lib.list.some((a) => a.hash === editorHash && a.dither === p.editor.dither);
@@ -126,9 +156,15 @@ export function ScreenLibrary(p: {
       title="Uploaded animations"
       className="screen-library"
       actions={
+        <>
+        <input ref={fileRef} type="file" accept="image/gif,image/png,image/webp,image/jpeg" multiple hidden onChange={(e) => void addFiles(e.target.files)} />
+        <Button small onClick={() => fileRef.current?.click()} disabled={!!adding} icon={<Icon name="plus" size={14} />} title="Add GIFs or images to this list without uploading them">
+          {adding ?? 'Add GIFs'}
+        </Button>
         <Button small onClick={p.onSave} disabled={!p.editor.frames.length || editorSaved} icon={<Icon name="save" size={14} />} title="Keep the editor's animation in this list without uploading it">
           {editorSaved ? 'Editor frames saved' : 'Save editor frames'}
         </Button>
+        </>
       }
     >
       <p className="hint">

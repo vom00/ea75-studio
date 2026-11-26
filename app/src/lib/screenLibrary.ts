@@ -113,6 +113,22 @@ export function shrink(rgba: Uint8ClampedArray): Uint8ClampedArray {
   return out;
 }
 
+/**
+ * Shortens an animation longer than the screen holds by keeping evenly spaced frames. Each kept frame lasts as long
+ * as the frames it stands for (up to LCD.MAX_DELAY), so the whole animation still plays, at a lower frame rate.
+ */
+export function fitFrames<F extends SavedFrame>(frames: readonly F[], max: number = LCD.MAX_FRAMES): F[] {
+  if (frames.length <= max) return frames.slice();
+  const out: F[] = [];
+  for (let k = 0; k < max; k++) {
+    const a = Math.floor((k * frames.length) / max), b = Math.floor(((k + 1) * frames.length) / max);
+    let delay = 0;
+    for (let i = a; i < b; i++) delay += frames[i].delay;
+    out.push({ ...frames[a], delay: Math.min(LCD.MAX_DELAY, Math.round(delay / 2) * 2) });
+  }
+  return out;
+}
+
 /** Saves an uploaded animation (or refreshes the same one) and returns its id. */
 export async function saveAnimation(a: { name: string; frames: readonly SavedFrame[]; repeat: number; dither: boolean; uploaded: boolean }): Promise<string> {
   await loadLibrary();
