@@ -74,7 +74,13 @@ export function createBridge(o: BridgeOptions) {
     return link;
   };
 
-  async function connect() {
+  /** Requests that arrive while a connect is under way wait for that one, so only one connection is ever opened. */
+  let connecting: Promise<void> | null = null;
+  function connect(): Promise<void> {
+    return (connecting ??= openLink().finally(() => { connecting = null; }));
+  }
+
+  async function openLink() {
     if (link?.connected) return;
     const l = new OpenRGB();
     l.onListChanged = () => note('OpenRGB says its device list changed.');

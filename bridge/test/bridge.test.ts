@@ -62,6 +62,18 @@ test('connect: negotiates the version, checks byte order, lists devices, leaves 
   }
 });
 
+test('connect: two requests at once open one connection', async () => {
+  const t = await setup(4);
+  const [a, b] = await Promise.all([
+    call(t.port, 'POST', '/api/openrgb/connect', {}),
+    call(t.port, 'POST', '/api/openrgb/connect', {}),
+  ]);
+  assert.equal(a.status, 200, a.text);
+  assert.equal(b.status, 200, b.text);
+  assert.equal(t.fake.state.received.filter((p) => p.id === 50).length, 1, 'one client name, so one connection');
+  await t.done();
+});
+
 test('show, then give back: modes and per-LED colours return, and only allowed packets were sent', async () => {
   const t = await setup(4);
   const { json } = await call(t.port, 'POST', '/api/openrgb/connect', {});

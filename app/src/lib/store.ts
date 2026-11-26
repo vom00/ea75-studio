@@ -3,6 +3,7 @@ import { useSyncExternalStore } from 'react';
 import type { KeyboardOptions, LightingSettings, Macro } from '../protocol/packets.ts';
 import type { KeyAction } from '../protocol/keycodes.ts';
 import type { GradientStop } from './color.ts';
+import { device } from './device.ts';
 
 export type LiveEffectId = 'static' | 'starlight' | 'flutter' | 'breathing' | 'fountain' | 'rainbowWave' | 'currents' | 'peak' | 'off';
 export interface LiveLayer { id: string; name: string; leds: number[]; effect: LiveEffectId; colors: string[]; speed: number }
@@ -90,6 +91,18 @@ const defaultLibrary = (): Library => ({
 
 const defaultUi = (): Ui => ({ tab: 'lighting', color: '#22d3ee', tool: 'brush', selection: [], layer: 'top', keyFocus: null });
 
+const DOC_SECTIONS = ['lighting', 'perKey', 'keymap', 'options', 'live', 'music'] as const;
+/** A document saved by an older version may lack fields added since: fill them in, one level into each section too. */
+function completeDoc(d: Partial<Doc>): Doc {
+  const def = defaultDoc();
+  const out: Doc = { ...def, ...d, version: 1 };
+  for (const k of DOC_SECTIONS) {
+    const v = d[k] as unknown;
+    if (v && typeof v === 'object' && !Array.isArray(v)) Object.assign(out, { [k]: { ...def[k], ...v } });
+  }
+  return out;
+}
+
 // ------------------------------------------------------------------ persistence
 
 const KEY = { doc: 'ea75.doc.v1', lib: 'ea75.lib.v1', ui: 'ea75.ui.v1' };
@@ -109,7 +122,7 @@ interface State { doc: Doc; lib: Library; ui: Ui; past: Doc[]; future: Doc[] }
 
 const HISTORY_LIMIT = 200;
 let state: State = {
-  doc: typeof localStorage === 'undefined' ? defaultDoc() : load(KEY.doc, defaultDoc),
+  doc: typeof localStorage === 'undefined' ? defaultDoc() : completeDoc(load(KEY.doc, defaultDoc)),
   lib: typeof localStorage === 'undefined' ? defaultLibrary() : load(KEY.lib, defaultLibrary),
   ui: typeof localStorage === 'undefined' ? defaultUi() : { ...load(KEY.ui, defaultUi), selection: [] },
   past: [],
@@ -124,12 +137,20 @@ function emit() {
   if (typeof localStorage === 'undefined') return;
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
-    localStorage.setItem(KEY.doc, JSON.stringify(state.doc));
-    localStorage.setItem(KEY.lib, JSON.stringify(state.lib));
-    const { selection: _s, ...ui } = state.ui;
-    localStorage.setItem(KEY.ui, JSON.stringify(ui));
+    try {
+      localStorage.setItem(KEY.doc, JSON.stringify(state.doc));
+      localStorage.setItem(KEY.lib, JSON.stringify(state.lib));
+      const { selection: _s, ...ui } = state.ui;
+      localStorage.setItem(KEY.ui, JSON.stringify(ui));
+      saveFailed = false;
+    } catch (e) {
+      // Usually the browser's storage is full. Say so once, not on every edit.
+      if (!saveFailed) device.log('warn', `Your changes could not be saved in this browser (${(e as Error).message}). Export a backup, or delete some profiles.`);
+      saveFailed = true;
+    }
   }, 250);
 }
+let saveFailed = false;
 
 export const getState = () => state;
 export const subscribe = (l: Listener) => { listeners.add(l); return () => listeners.delete(l); };
@@ -172,7 +193,7 @@ export function redo() {
 }
 
 export function replaceDoc(doc: Doc) {
-  editDoc(() => ({ ...defaultDoc(), ...doc, version: 1 }));
+  editDoc(() => completeDoc(doc));
 }
 
 export function editLib(recipe: (l: Library) => Library) {
@@ -191,16 +212,22 @@ export function pushRecent(hex: string) {
   editLib((l) => ({ ...l, recent: [h, ...l.recent.filter((c) => c !== h)].slice(0, 16) }));
 }
 
+/** JSON with object keys sorted, so the same content always gives the same text (key order is not a change). */
+export const stableJson = (value: unknown): string =>
+  JSON.stringify(value, (_k, v: unknown) => (v && typeof v === 'object' && !Array.isArray(v)
+    ? Object.fromEntries(Object.entries(v as Record<string, unknown>).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)))
+    : v));
+
 export function markApplied(section: keyof Library['applied'], value: unknown) {
   editLib((l) => ({
     ...l,
-    applied: { ...l.applied, [section]: JSON.stringify(value) },
+    applied: { ...l.applied, [section]: stableJson(value) },
     active: section === 'lighting' || section === 'perKey' ? section : l.active,
   }));
 }
 
 /** True when the section differs from what was last written to the keyboard. */
-export const isDirty = (lib: Library, section: keyof Library['applied'], value: unknown) => lib.applied[section] !== JSON.stringify(value);
+export const isDirty = (lib: Library, section: keyof Library['applied'], value: unknown) => lib.applied[section] !== stableJson(value);
 
 export function useStore<T>(select: (s: State) => T): T {
   return useSyncExternalStore(subscribe, () => select(state), () => select(state));
