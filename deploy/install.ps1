@@ -17,17 +17,23 @@ $user = "$env:USERDOMAIN\$env:USERNAME"
 $node = (Get-Command node -ErrorAction Stop).Source
 $nodeMajor = [int]((& $node --version).TrimStart('v').Split('.')[0])
 if ($nodeMajor -lt 24) { throw "The bridge needs Node.js 24 or newer; found $(& $node --version)." }
+# The app window needs a browser with WebHID: Chrome first, else Microsoft Edge.
 $chrome = @(
   "$env:ProgramFiles\Google\Chrome\Application\chrome.exe",
   "${env:ProgramFiles(x86)}\Google\Chrome\Application\chrome.exe",
-  "$env:LOCALAPPDATA\Google\Chrome\Application\chrome.exe"
+  "$env:LOCALAPPDATA\Google\Chrome\Application\chrome.exe",
+  "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe",
+  "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe"
 ) | Where-Object { Test-Path $_ } | Select-Object -First 1
-if (-not $chrome) { throw 'Google Chrome was not found. The app needs Chrome (or Edge) for WebHID.' }
+if (-not $chrome) { throw 'Neither Google Chrome nor Microsoft Edge was found. The app needs one of them for WebHID.' }
 
-# 1. Build the app.
+# 1. Build the app (installing its packages first on a fresh clone).
 if (-not $NoBuild) {
   Push-Location (Join-Path $repo 'app')
-  try { npm run build; if ($LASTEXITCODE) { throw 'The app build failed.' } } finally { Pop-Location }
+  try {
+    if (-not (Test-Path 'node_modules')) { npm ci; if ($LASTEXITCODE) { throw 'Installing the app packages (npm ci) failed.' } }
+    npm run build; if ($LASTEXITCODE) { throw 'The app build failed.' }
+  } finally { Pop-Location }
 }
 if (-not (Test-Path (Join-Path $repo 'app\dist\index.html'))) { throw 'app\dist is missing; build the app first.' }
 

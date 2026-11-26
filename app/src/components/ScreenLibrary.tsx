@@ -1,6 +1,6 @@
 // "Uploaded animations" on the Screen page: every animation sent to the keyboard, kept in this browser, so any of them
 // can go back on the keyboard (it holds one at a time) or be opened in the editor again.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button, Panel } from './ui.tsx';
 import { Icon } from './icons.tsx';
 import { okToSend } from './firstSend.ts';
@@ -124,7 +124,7 @@ export function ScreenLibrary(p: {
   // Each file becomes its own entry, named after the file. Nothing goes to the keyboard.
   const addFiles = async (files: FileList | null) => {
     const list = Array.from(files ?? []);
-    if (!list.length) return;
+    if (!list.length || adding) return;
     const { fit, rotate, bg, dither } = screen.get();
     let added = 0;
     try {
@@ -148,7 +148,8 @@ export function ScreenLibrary(p: {
     }
   };
 
-  const editorHash = p.editor.frames.length ? framesHash(p.editor.frames, p.editor.repeat) : null;
+  // Every pixel is hashed, so only when the frames or the repeat change, not on every render.
+  const editorHash = useMemo(() => (p.editor.frames.length ? framesHash(p.editor.frames, p.editor.repeat) : null), [p.editor.frames, p.editor.repeat]);
   const editorSaved = !!editorHash && lib.list.some((a) => a.hash === editorHash && a.dither === p.editor.dither);
 
   return (

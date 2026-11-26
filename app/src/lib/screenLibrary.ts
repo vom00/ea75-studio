@@ -63,8 +63,13 @@ async function tx<T>(stores: string[], mode: IDBTransactionMode, fn: (t: IDBTran
 
 const byRecent = (a: SavedAnim, b: SavedAnim) => (b.uploadedAt || b.created) - (a.uploadedAt || a.created);
 
-export async function loadLibrary(): Promise<void> {
-  if (loaded) return;
+let loading: Promise<void> | null = null;
+/** Reads the list once per page load; every caller waits for the same read. */
+export function loadLibrary(): Promise<void> {
+  return (loading ??= readLibrary());
+}
+
+async function readLibrary(): Promise<void> {
   try {
     const all = (await tx<SavedAnim[]>([META], 'readonly', (t) => t.objectStore(META).getAll())) ?? [];
     list = all.sort(byRecent);
@@ -72,6 +77,21 @@ export async function loadLibrary(): Promise<void> {
     loaded = true;
     emit();
   }
+  await rehashOld();
+}
+
+/** Entries saved before every pixel counted carry a shorter fingerprint; recompute it so they still match. */
+async function rehashOld() {
+  for (const old of list.filter((x) => x.hash.length !== 16)) {
+    try {
+      const frames = await loadFrames(old.id);
+      if (!frames) continue;
+      const next = { ...old, hash: framesHash(frames, old.repeat) };
+      await tx([META], 'readwrite', (t) => { t.objectStore(META).put(next); });
+      list = list.map((x) => (x.id === old.id ? { ...x, hash: next.hash } : x));
+    } catch { /* stays as it was; it just won't match a new save */ }
+  }
+  emit();
 }
 
 export function useLibrary() {
@@ -82,16 +102,22 @@ export function useLibrary() {
   );
 }
 
-/** A fingerprint of the frames, so uploading the same animation again updates its entry instead of adding one. */
+/**
+ * A fingerprint of the frames, so uploading the same animation again updates its entry instead of adding one.
+ * Every pixel counts (a one-pixel edit is a different animation); two 32-bit hashes keep accidental matches unlikely.
+ */
 export function framesHash(frames: readonly SavedFrame[], repeat: number): string {
-  let h = 0x811c9dc5;
-  const mix = (v: number) => { h ^= v & 0xff; h = Math.imul(h, 0x01000193) >>> 0; };
+  let a = 0x811c9dc5, b = 0x9e3779b9;
+  const mix = (v: number) => { a = Math.imul(a ^ v, 0x01000193); b = Math.imul(b ^ v, 0x85ebca6b) ^ (b >>> 13); };
   mix(frames.length); mix(repeat);
   for (const f of frames) {
-    mix(f.delay); mix(f.delay >> 8);
-    for (let i = 0; i < f.rgba.length; i += 61) mix(f.rgba[i]);
+    mix(f.delay);
+    const src = f.rgba.byteOffset & 3 ? f.rgba.slice() : f.rgba;
+    const px = new Uint32Array(src.buffer, src.byteOffset, src.byteLength >> 2);
+    for (let i = 0; i < px.length; i++) mix(px[i]);
+    for (let i = px.length << 2; i < src.length; i++) mix(src[i]);
   }
-  return h.toString(16).padStart(8, '0');
+  return (a >>> 0).toString(16).padStart(8, '0') + (b >>> 0).toString(16).padStart(8, '0');
 }
 
 /** One frame at a third of the size (3 x 3 averages). */
@@ -129,8 +155,17 @@ export function fitFrames<F extends SavedFrame>(frames: readonly F[], max: numbe
   return out;
 }
 
+// Saves run one after another, so two saves of the same animation can't both miss each other.
+let saving: Promise<unknown> = Promise.resolve();
+
 /** Saves an uploaded animation (or refreshes the same one) and returns its id. */
-export async function saveAnimation(a: { name: string; frames: readonly SavedFrame[]; repeat: number; dither: boolean; uploaded: boolean }): Promise<string> {
+export function saveAnimation(a: { name: string; frames: readonly SavedFrame[]; repeat: number; dither: boolean; uploaded: boolean }): Promise<string> {
+  const next = saving.then(() => saveNow(a));
+  saving = next.catch(() => undefined);
+  return next;
+}
+
+async function saveNow(a: { name: string; frames: readonly SavedFrame[]; repeat: number; dither: boolean; uploaded: boolean }): Promise<string> {
   await loadLibrary();
   const hash = framesHash(a.frames, a.repeat);
   const now = Date.now();

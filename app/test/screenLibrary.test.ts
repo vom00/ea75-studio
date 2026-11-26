@@ -25,4 +25,13 @@ describe('framesHash', () => {
     expect(framesHash(f, 1)).not.toBe(framesHash(mk(4, 100), 1));
     expect(framesHash(f, 1)).toBe(framesHash(mk(3, 100), 1));
   });
+  it('sees a one-pixel edit anywhere in a full frame', () => {
+    const frame = () => [{ rgba: new Uint8ClampedArray(135 * 240 * 4).fill(40), delay: 100 }];
+    const base = framesHash(frame(), 1);
+    for (const at of [0, 1, 7, 4097, 135 * 240 * 4 - 2]) {
+      const f = frame();
+      f[0].rgba[at] = 41;
+      expect(framesHash(f, 1)).not.toBe(base);
+    }
+  });
 });
