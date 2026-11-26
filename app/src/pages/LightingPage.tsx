@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
-import { Keyboard } from '../components/Keyboard.tsx';
+import { KeyboardStage } from '../components/KeyboardStage.tsx';
 import { ColorPicker } from '../components/ColorPicker.tsx';
 import { Knob } from '../components/Knob.tsx';
 import { Button, DirtyDot, PageHead, Panel, TextInput, Toggle } from '../components/ui.tsx';
 import { Icon } from '../components/icons.tsx';
+import { preload3D, setView3D, useView3D } from '../components/view3d.ts';
 import { applyLighting } from '../lib/actions.ts';
 import { hexToRgb, rgbToHex } from '../lib/color.ts';
 import { useDevice } from '../lib/device.ts';
@@ -25,6 +26,7 @@ export function LightingPage() {
   const [presetName, setPresetName] = useState('');
   // The preview loops forever, so it gets a pause control; with reduced motion it starts paused on one frame.
   const [paused, setPaused] = useState(() => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const v3 = useView3D();
 
   const set = (patch: Partial<LightingSettings>, group?: string) =>
     editDoc((d) => ({ ...d, lighting: { ...d.lighting, ...patch } }), group);
@@ -76,10 +78,17 @@ export function LightingPage() {
           }
         />
         <div className="stage">
-          <Keyboard animate={(t) => renderOnboard(s, t)} paused={paused} tool="none" onTap={(led) => hits.set(led, performance.now())} label={`Preview of ${effect.name}`} />
+          <KeyboardStage view3d={v3.on} animate={(t) => renderOnboard(s, t)} paused={paused} tool="none" onTap={(led) => hits.set(led, performance.now())} label={`Preview of ${effect.name}`} />
           <div className="stage-foot">
-            <p className="stage-note">{effect.reactive ? "This effect reacts to key presses. Type, or click keys above, to see it." : "Preview of the effect, approximate."}</p>
-            <Button tone="ghost" small onClick={() => setPaused(!paused)} pressed={paused}>{paused ? "Play preview" : "Pause preview"}</Button>
+            <p className="stage-note">
+              {v3.blocked ?? (effect.reactive
+                ? (v3.on ? 'This effect reacts to key presses. Click keys above to see it; drag to tilt the view.' : 'This effect reacts to key presses. Type, or click keys above, to see it.')
+                : (v3.on ? 'Preview of the effect, approximate. Drag to tilt the view.' : 'Preview of the effect, approximate.'))}
+            </p>
+            <div className="stage-actions">
+              <Button tone="ghost" small onClick={() => setView3D(!v3.on)} onPointerEnter={preload3D} disabled={!!v3.blocked}>{v3.on ? 'Show flat' : 'Show in 3D'}</Button>
+              <Button tone="ghost" small onClick={() => setPaused(!paused)} pressed={paused}>{paused ? 'Play preview' : 'Pause preview'}</Button>
+            </div>
           </div>
         </div>
 

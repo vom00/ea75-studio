@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Keyboard } from '../components/Keyboard.tsx';
+import { KeyboardStage } from '../components/KeyboardStage.tsx';
 import { ColorPicker } from '../components/ColorPicker.tsx';
 import { GradientEditor } from '../components/GradientEditor.tsx';
 import { ThemePanel } from '../components/ThemePanel.tsx';
 import { Button, DirtyDot, PageHead, Panel, Slider, TextInput, Toggle } from '../components/ui.tsx';
 import { Icon } from '../components/icons.tsx';
+import { preload3D, setView3D, useView3D } from '../components/view3d.ts';
 import { applyPerKey, perKeyMap, readColors } from '../lib/actions.ts';
 import { useDevice } from '../lib/device.ts';
 import { editDoc, editLib, editUi, endGroup, isDirty, pushRecent, uid, useStore } from '../lib/store.ts';
@@ -35,6 +36,7 @@ export function PerKeyPage() {
   const [themePreview, setThemePreview] = useState<Record<string, string> | null>(null);
   const colors = useMemo(() => perKeyMap(themePreview ?? perKey.colors), [themePreview, perKey.colors]);
   const targets = ui.selection.length ? ui.selection : ALL;
+  const v3 = useView3D();
 
   // Live preview: push the edited colors to the keyboard as a stream frame (not stored until Apply).
   useEffect(() => {
@@ -125,7 +127,8 @@ export function PerKeyPage() {
         </div>
 
         <div className="stage">
-          <Keyboard
+          <KeyboardStage
+            view3d={v3.on}
             colors={colors}
             tool={themePreview ? 'none' : ui.tool}
             brushColor={ui.color}
@@ -137,13 +140,22 @@ export function PerKeyPage() {
             label="Per-key color editor"
           />
           {/* One line always, so the panels below never move when it changes. */}
-          {themePreview ? (
-            <p className="stage-note live">Theme preview, not applied yet. Painting comes back after Apply or Discard.</p>
-          ) : stream.on ? (
-            <p className="stage-note live"><span className="live-dot" /> Showing on the keyboard. Turn the preview off to go back to its saved lighting.</p>
-          ) : (
-            <p className="stage-note">Drag to paint. Arrow keys move between keys; Enter paints the focused one.</p>
-          )}
+          <div className="stage-foot">
+            {v3.blocked ? (
+              <p className="stage-note">{v3.blocked}</p>
+            ) : v3.on ? (
+              <p className="stage-note">The 3D view is a preview: drag to tilt it. Show flat to paint.</p>
+            ) : themePreview ? (
+              <p className="stage-note live">Theme preview, not applied yet. Painting comes back after Apply or Discard.</p>
+            ) : stream.on ? (
+              <p className="stage-note live"><span className="live-dot" /> Showing on the keyboard. Turn the preview off to go back to its saved lighting.</p>
+            ) : (
+              <p className="stage-note">Drag to paint. Arrow keys move between keys; Enter paints the focused one.</p>
+            )}
+            <div className="stage-actions">
+              <Button tone="ghost" small onClick={() => setView3D(!v3.on)} onPointerEnter={preload3D} disabled={!!v3.blocked}>{v3.on ? 'Show flat' : 'Show in 3D'}</Button>
+            </div>
+          </div>
         </div>
 
         <ThemePanel

@@ -667,3 +667,13 @@ input[type='range']:disabled::-webkit-slider-thumb { background: var(--muted); }
 .roll-strip { display: flex; flex-direction: column; transition: transform 0.18s var(--ease); }
 .roll-strip > span, .roll-char { display: block; height: 1lh; white-space: pre; }
 @media (prefers-reduced-motion: reduce) { .roll-strip { transition: none; } }
+
+/* ------------------------------------------------------------------ the 3D view (KeyboardStage, Keyboard3D) */
+.kb-stack { position: relative; display: flow-root; }
+.kb3d-layer { position: absolute; inset: 0; }
+.kb3d { position: relative; width: 100%; height: 100%; border-radius: 12px; cursor: grab; touch-action: none; user-select: none; }
+.kb3d:active { cursor: grabbing; }
+.kb3d:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.kb3d-canvas { display: block; width: 100%; height: 100%; }
+.kb3d-home { position: absolute; top: 2px; right: 2px; }
+.stage-actions { display: flex; align-items: center; gap: 18px; flex: none; }

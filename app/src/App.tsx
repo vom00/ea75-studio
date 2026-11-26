@@ -213,9 +213,10 @@ function Sidebar({ tab }: { tab: Tab }) {
 function LogDrawer({ onClose }: { onClose: () => void }) {
   const { log } = useDevice();
   const end = useRef<HTMLDivElement>(null);
+  const calm = useReducedMotion(); // reduced motion: fades only, no movement or size change
   useEffect(() => { end.current?.scrollIntoView({ block: 'end' }); }, [log.length]);
   return (
-    <motion.aside className="log" initial={{ x: -12, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -12, opacity: 0 }}>
+    <motion.aside className="log" initial={{ x: calm ? 0 : -12, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={calm ? { opacity: 0 } : { x: -12, opacity: 0 }}>
       <header>
         <h2>Activity</h2>
         <IconButton label="Close log" onClick={onClose}><Icon name="close" /></IconButton>

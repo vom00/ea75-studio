@@ -1,8 +1,37 @@
-# Phase 5: plan only
+# Phase 5
 
-Nothing in this file has been built or installed. Both parts need your go-ahead first: (a) adds three.js, which
-you asked me to check with you about, and (b) touches the OpenRGB setup on this PC. Facts I checked are stated
-plainly. Everything else is marked [unverified].
+(a) is built. You approved `three` and `@types/three`. (b) is still a plan: it touches the OpenRGB setup on this
+PC and needs a new `bridge/` folder outside the UI files, so it waits for your go-ahead. Facts I checked are
+stated plainly. Everything else is marked [unverified].
+
+## (a) Status: built
+
+- **Package:** only `three` 0.187.0 (MIT). `@types/three` was installed and then removed: it pulls in 8.7 MB
+  more (`@dimforge/rapier3d-compat` 7.3 MB, `@tweenjs/tween.js`, `fflate`, `meshoptimizer`, two type packages),
+  and TweenJS is on your never-use list. Instead, `src/components/three.d.ts` declares by hand just the parts
+  of three the preview calls.
+- **Files:**
+  - New: `Keyboard3D.tsx` (lazy chunk), `KeyboardStage.tsx` (flat or 3D on the stage), `view3d.ts` (the
+    remembered switch and the WebGL check), `keyboardArt.ts` (sizes and key colours, shared with the flat
+    drawing), `three.d.ts`.
+  - Changed: Effects and Per-key now use the stage, with "Show in 3D" / "Show flat".
+  - Nothing in `src/protocol`, `cli` or `analysis` changed.
+- **Changes from the plan:**
+  - Tilt range is 15–60° (not 10–40°), starting at 38°.
+  - The camera distance is fitted to each angle, so the case always fills the width.
+  - Under reduced motion you can still drag to tilt, since you move it directly. "Reset view" jumps instead
+    of easing, and the 3D view only fades.
+  - The main chunk grew 1.7 KB gzip (the plan said ±1 KB), for the stage wrapper and the switch.
+- **Results** (`design/tools/check-3d.mjs`, Chrome on the RTX 3060 Ti through ANGLE/D3D11):
+  - three is only in the 3D chunk: 571 KB, 145 KB gzip.
+  - Layout shift 0 switching on and off.
+  - The Flowing effect plays with frame gaps p50 4.2 ms and p95 4.5 ms.
+  - A click on a 3D key counts as a tap.
+  - Arrows tilt, and Home turns back.
+  - axe 0 on Effects and Per-key with 3D on, and 0 on all nine pages with it off.
+  - 20 on/off switches leave no canvas or context behind.
+  - Switching sends nothing: no Activity log lines.
+  - Under reduced motion there is no transform on the 3D layer or the log drawer.
 
 ## (a) A 3D keyboard preview, loaded only when asked for
 
@@ -92,7 +121,7 @@ documented format. The allowlist is tested by sending every refused packet id. N
 the real OpenRGB.
 
 ## Order and size
-1. (a) after you approve `three` and `@types/three`: about one session, then a check round.
+1. (a) is done (see Status above).
 2. (b) B1 after you approve touching OpenRGB: the relay, codec and tests first, then the Settings switch, then
    the first push with your OK.
 3. B2 only if you ask for it after B1.

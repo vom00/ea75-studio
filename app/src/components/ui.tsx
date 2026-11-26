@@ -8,13 +8,14 @@ type Tone = 'default' | 'primary' | 'ghost' | 'danger';
 
 export function Button(p: {
   children: ReactNode; onClick?: () => void; tone?: Tone; disabled?: boolean; title?: string; small?: boolean;
-  type?: 'button' | 'submit'; active?: boolean; icon?: ReactNode; pressed?: boolean;
+  type?: 'button' | 'submit'; active?: boolean; icon?: ReactNode; pressed?: boolean; onPointerEnter?: () => void;
 }) {
   return (
     <motion.button
       type={p.type ?? 'button'}
       className={`btn btn-${p.tone ?? 'default'}${p.small ? ' btn-sm' : ''}${p.active ? ' is-active' : ''}`}
       onClick={p.onClick}
+      onPointerEnter={p.onPointerEnter}
       disabled={p.disabled}
       title={p.title}
       aria-pressed={p.pressed}

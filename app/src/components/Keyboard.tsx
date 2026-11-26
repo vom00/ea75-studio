@@ -7,16 +7,13 @@
 // current tool on the focused key, Shift+arrows extend a selection, Escape clears it.
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from 'react';
-import { BOARD_H, BOARD_W, KEYS } from '../protocol/layout.ts';
+import { KEYS } from '../protocol/layout.ts';
 import type { KeyDef } from '../protocol/layout.ts';
 import type { RGB } from '../protocol/packets.ts';
 import { cssRgb, rgbToHex } from '../lib/color.ts';
+import { GAP, PAD, U, VH, VW, lit, look } from './keyboardArt.ts';
+import type { Look } from './keyboardArt.ts';
 
-const U = 60; // px per key unit in SVG space
-const PAD = 26;
-const GAP = 5; // visual gap inside each key cell
-const VW = BOARD_W * U + PAD * 2;
-const VH = BOARD_H * U + PAD * 2;
 /** The plate the keys sit in, inside the case. */
 const PLATE = { x: PAD - 8, y: PAD - 8, w: VW - PAD * 2 + 16, h: VH - PAD * 2 + 16, r: 12 };
 /** The glow canvas: the whole drawing at 128 px wide. */
@@ -48,17 +45,6 @@ export interface KeyboardProps {
   onFocusKey?: (led: number) => void;
   onTap?: (led: number) => void;
   label?: string;
-}
-
-/** A dark cap lit from below: the skirt takes the LED color, the top face a tint, the legend shines through. */
-interface Look { skirt: string; face: string; ink: string }
-const UNLIT: Look = { skirt: '#2b2e34', face: '#34373e', ink: '#a3a8b1' };
-const mixTo = (a: readonly [number, number, number], c: RGB, t: number) =>
-  `rgb(${Math.round(a[0] + (c.r - a[0]) * t)} ${Math.round(a[1] + (c.g - a[1]) * t)} ${Math.round(a[2] + (c.b - a[2]) * t)})`;
-const lit = (c: RGB | undefined): c is RGB => !!c && !!(c.r || c.g || c.b);
-function look(c: RGB | undefined): Look {
-  if (!lit(c)) return UNLIT;
-  return { skirt: mixTo([40, 43, 49], c, 0.42), face: mixTo([50, 54, 61], c, 0.2), ink: mixTo([c.r, c.g, c.b], { r: 255, g: 255, b: 255 }, 0.55) };
 }
 
 interface Rects { x: number; y: number; w: number; h: number }
