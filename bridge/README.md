@@ -29,7 +29,8 @@ Options:
 - `--app <folder>` serves another build.
 - `--no-app` serves the API only.
 
-OpenRGB must have its SDK server running (OpenRGB, SDK Server tab, Start Server). The bridge connects only when the
+OpenRGB must have its SDK server running. Either press Start Server on OpenRGB's SDK Server tab, or start OpenRGB with
+`--server --server-host 127.0.0.1`; this PC's OpenRGB logon task does the latter. The bridge connects only when the
 app asks it to.
 
 **Ctrl+C** gives back every device it changed, then stops.

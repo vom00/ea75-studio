@@ -170,10 +170,15 @@ the other way. This is the direction the brief asked for.
   - the page is served by the bridge and works offline, with no installability errors;
   - Settings and Real-time reach your real OpenRGB, and only reads were made;
   - there were no console errors.
-- **Not verified:**
-  - The task starting at the next logon [unverified].
-  - Follow OpenRGB after a restart. OpenRGB's logon task starts it without `--server`, so the SDK server is off
-    until it is turned on again [unverified until the next restart].
+- **OpenRGB's SDK server at logon.** With your OK, OpenRGB's own logon task, "RGB Sync - OpenRGB synced effect", now
+  also passes `--server --server-host 127.0.0.1`.
+  - The restart-after-sleep task reruns it, so the server is also back after sleep.
+  - It is logged as row 25 of `rgb-sync\changes.md`, with the old task saved in `rgb-sync\logs\baseline\`.
+  - **Tested with `restart-openrgb.ps1`:**
+    - the server listened on 127.0.0.1:6742 only;
+    - no window opened;
+    - all three devices kept cycling (read twice through the installed bridge, reads only).
+- **Not verified:** both logon tasks starting by themselves at the next logon [unverified].
 
 ## (a) A 3D keyboard preview, loaded only when asked for
 
