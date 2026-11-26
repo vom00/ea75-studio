@@ -1,0 +1,72 @@
+﻿== 1 calls to 0x44f1b0
+  call @0x4231b3  (no immediate header stores in 96 bytes)
+== 16 calls to 0x44f4d0
+  call @0x4145bc  [-66]=AA 55
+  call @0x4190c6  (no immediate header stores in 96 bytes)
+  call @0x41922b  (no immediate header stores in 96 bytes)
+  call @0x4238a1  (no immediate header stores in 96 bytes)
+  call @0x423976  (no immediate header stores in 96 bytes)
+  call @0x423c47  b[-74]=5A  [-62]=AA 55
+  call @0x42b237  [-83]=05 10  b[-81]=00  [-66]=AA 55
+  call @0x42e0ff  (no immediate header stores in 96 bytes)
+  call @0x432ca0  (no immediate header stores in 96 bytes)
+  call @0x4345fa  b[-71]=1F
+  call @0x43496c  [-71]=05 01  b[-69]=00  [-54]=AA 55
+  call @0x435101  b[-83]=0F
+  call @0x435875  [-71]=20 01
+  call @0x44be10  b[-77]=00  b[-72]=00  [-70]=00 00  [-66]=AA 55
+  call @0x44c09b  (no immediate header stores in 96 bytes)
+  call @0x44c17d  (no immediate header stores in 96 bytes)
+== 1 calls to 0x44f6a0
+  call @0x44fca3  (no immediate header stores in 96 bytes)
+== 1 calls to 0x435160
+  call @0x4346e3  (no immediate header stores in 96 bytes)
+== 41 calls to 0x44edb0
+  call @0x4141f5  [-84]=04 18
+  call @0x414217  [-84]=04 18  [-84]=04 17  b[-82]=01  b[-76]=01
+  call @0x414398  [-22]=AA 55
+  call @0x4143c2  [-22]=AA 55  [-84]=04 02
+  call @0x4185ab  [-84]=04 18
+  call @0x4185dc  [-84]=04 18  b[-84]=04  b[-76]=09
+  call @0x418caa  (no immediate header stores in 96 bytes)
+  call @0x418d2a  (no immediate header stores in 96 bytes)
+  call @0x418d9a  (no immediate header stores in 96 bytes)
+  call @0x423062  (no immediate header stores in 96 bytes)
+  call @0x4230ff  (no immediate header stores in 96 bytes)
+  call @0x4232cb  (no immediate header stores in 96 bytes)
+  call @0x423ab8  [-80]=04 18
+  call @0x423ae6  [-80]=04 18  [-80]=04 28  b[-72]=01
+  call @0x423b6d  b[-78]=5A  [-18]=AA 55
+  call @0x423b97  [-18]=AA 55  [-80]=04 02
+  call @0x42af6a  [-84]=04 02
+  call @0x42b054  [-84]=04 18
+  call @0x42b072  [-84]=04 18  [-84]=04 13  b[-76]=01
+  call @0x42b0da  [-70]=AA 55
+  call @0x42b104  [-70]=AA 55  [-84]=04 02
+  call @0x42b12e  [-84]=04 02  [-84]=04 F0
+  call @0x42d650  [-84]=04 19
+  call @0x42daca  [-84]=04 15
+  call @0x42daea  [-84]=04 15
+  call @0x42db18  [-84]=04 02
+  call @0x434008  [-72]=04 18
+  call @0x434026  [-72]=04 18  [-72]=04 13  b[-64]=01
+  call @0x434059  [-72]=04 13  b[-64]=01  [-58]=AA 55
+  call @0x434083  [-58]=AA 55  [-72]=04 02
+  call @0x4340ad  [-72]=04 02  [-72]=04 F0
+  call @0x44b828  [-72]=04 18
+  call @0x44b846  [-72]=04 18  [-72]=04 13  b[-64]=01
+  call @0x44b88a  b[-64]=01  b[-64]=00  [-62]=00 00  [-58]=AA 55
+  call @0x44b8b4  b[-64]=00  [-62]=00 00  [-58]=AA 55  [-72]=04 02
+  call @0x44b8de  [-72]=04 02  [-72]=04 F0
+  call @0x44b985  [-84]=04 18
+  call @0x44b9b6  [-84]=04 18  [-84]=04 23
+  call @0x44bc4b  (no immediate header stores in 96 bytes)
+  call @0x44bcc7  (no immediate header stores in 96 bytes)
+  call @0x44bd33  (no immediate header stores in 96 bytes)
+== 6 calls to 0x44efa0
+  call @0x427fd0  [-84]=04 20
+  call @0x4281e3  (no immediate header stores in 96 bytes)
+  call @0x42820f  [-84]=04 02
+  call @0x432930  [-84]=04 20
+  call @0x432a8b  (no immediate header stores in 96 bytes)
+  call @0x432ab7  [-84]=04 02

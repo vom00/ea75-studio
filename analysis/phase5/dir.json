@@ -1,0 +1,192 @@
+{
+ "at": "2026-11-26T03:39:48.147Z",
+ "direction": [
+  {
+   "mode": 10,
+   "name": "Scrolling",
+   "speed": 0,
+   "dir": 0,
+   "gx": 0.2,
+   "gy": -56.1,
+   "dh": 56.3,
+   "hued": 80,
+   "changed": 80
+  },
+  {
+   "mode": 10,
+   "name": "Scrolling",
+   "speed": 0,
+   "dir": 1,
+   "gx": -0.2,
+   "gy": -55.9,
+   "dh": 1.8,
+   "hued": 80,
+   "changed": 80
+  },
+  {
+   "mode": 10,
+   "name": "Scrolling",
+   "speed": 0,
+   "dir": 2,
+   "gx": -0.3,
+   "gy": -56.1,
+   "dh": 2.6,
+   "hued": 80,
+   "changed": 80
+  },
+  {
+   "mode": 10,
+   "name": "Scrolling",
+   "speed": 0,
+   "dir": 3,
+   "gx": 0.2,
+   "gy": -56.3,
+   "dh": 56.6,
+   "hued": 80,
+   "changed": 80
+  },
+  {
+   "mode": 10,
+   "name": "Scrolling",
+   "speed": 5,
+   "dir": 0,
+   "gx": 0.8,
+   "gy": -51.9,
+   "dh": -126.9,
+   "hued": 80,
+   "changed": 80
+  },
+  {
+   "mode": 10,
+   "name": "Scrolling",
+   "speed": 5,
+   "dir": 1,
+   "gx": -0.8,
+   "gy": -60.3,
+   "dh": 126.8,
+   "hued": 80,
+   "changed": 80
+  },
+  {
+   "mode": 10,
+   "name": "Scrolling",
+   "speed": 5,
+   "dir": 2,
+   "gx": -0.8,
+   "gy": -60.5,
+   "dh": 127.6,
+   "hued": 80,
+   "changed": 80
+  },
+  {
+   "mode": 10,
+   "name": "Scrolling",
+   "speed": 5,
+   "dir": 3,
+   "gx": 0.8,
+   "gy": -52.1,
+   "dh": -128.1,
+   "hued": 80,
+   "changed": 80
+  },
+  {
+   "mode": 11,
+   "name": "Rolling",
+   "speed": 0,
+   "dir": 0,
+   "gx": -17.7,
+   "gy": 2.5,
+   "dh": -152.2,
+   "hued": 80,
+   "changed": 80
+  },
+  {
+   "mode": 11,
+   "name": "Rolling",
+   "speed": 0,
+   "dir": 1,
+   "gx": -17.8,
+   "gy": 0.7,
+   "dh": 150.5,
+   "hued": 80,
+   "changed": 80
+  },
+  {
+   "mode": 12,
+   "name": "Rotating",
+   "speed": 0,
+   "dir": 0,
+   "gx": 1.6,
+   "gy": -5.8,
+   "dh": -152.8,
+   "hued": 80,
+   "changed": 80
+  },
+  {
+   "mode": 12,
+   "name": "Rotating",
+   "speed": 0,
+   "dir": 1,
+   "gx": 2.3,
+   "gy": 5.2,
+   "dh": 149.4,
+   "hued": 80,
+   "changed": 80
+  },
+  {
+   "mode": 16,
+   "name": "Flowing",
+   "speed": 0,
+   "dir": 0,
+   "gx": 0,
+   "gy": 0,
+   "dh": 0,
+   "hued": 0,
+   "changed": 10
+  },
+  {
+   "mode": 16,
+   "name": "Flowing",
+   "speed": 0,
+   "dir": 1,
+   "gx": 67.5,
+   "gy": 0,
+   "dh": 0,
+   "hued": 0,
+   "changed": 12
+  },
+  {
+   "mode": 18,
+   "name": "Tilt",
+   "speed": 0,
+   "dir": 0,
+   "gx": -55,
+   "gy": 137.5,
+   "dh": 0,
+   "hued": 0,
+   "changed": 54
+  },
+  {
+   "mode": 18,
+   "name": "Tilt",
+   "speed": 0,
+   "dir": 1,
+   "gx": 0,
+   "gy": 26.1,
+   "dh": 117.4,
+   "hued": 4,
+   "changed": 36
+  }
+ ],
+ "restored": {
+  "ms": 2461,
+  "checksum": 599,
+  "status": "18:1 13:1 22:254 02:1 f0:1",
+  "lit": 80,
+  "distinct": 54,
+  "avg": "a3a37d",
+  "esc": "d0b28a",
+  "space": "2f7f13"
+ },
+ "readRetries": 0
+}

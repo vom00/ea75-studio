@@ -1,0 +1,726 @@
+{
+  "source": "layouts/rgb-keyboard.xml (official EA75MAX driver)",
+  "count": 80,
+  "keys": [
+    {
+      "name": "Esc",
+      "hid": 41,
+      "keyIndex": 1,
+      "ledIndex": 1,
+      "row": 0,
+      "col": 0,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "F1",
+      "hid": 58,
+      "keyIndex": 2,
+      "ledIndex": 2,
+      "row": 0,
+      "col": 1,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "F2",
+      "hid": 59,
+      "keyIndex": 3,
+      "ledIndex": 3,
+      "row": 0,
+      "col": 2,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "F3",
+      "hid": 60,
+      "keyIndex": 4,
+      "ledIndex": 4,
+      "row": 0,
+      "col": 3,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "F4",
+      "hid": 61,
+      "keyIndex": 5,
+      "ledIndex": 5,
+      "row": 0,
+      "col": 4,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "F5",
+      "hid": 62,
+      "keyIndex": 6,
+      "ledIndex": 6,
+      "row": 0,
+      "col": 5,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "F6",
+      "hid": 63,
+      "keyIndex": 7,
+      "ledIndex": 7,
+      "row": 0,
+      "col": 6,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "F7",
+      "hid": 64,
+      "keyIndex": 8,
+      "ledIndex": 8,
+      "row": 0,
+      "col": 7,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "F8",
+      "hid": 65,
+      "keyIndex": 9,
+      "ledIndex": 9,
+      "row": 0,
+      "col": 8,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "F9",
+      "hid": 66,
+      "keyIndex": 10,
+      "ledIndex": 10,
+      "row": 0,
+      "col": 9,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "F10",
+      "hid": 67,
+      "keyIndex": 11,
+      "ledIndex": 11,
+      "row": 0,
+      "col": 10,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "F11",
+      "hid": 68,
+      "keyIndex": 12,
+      "ledIndex": 12,
+      "row": 0,
+      "col": 11,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "F12",
+      "hid": 69,
+      "keyIndex": 13,
+      "ledIndex": 13,
+      "row": 0,
+      "col": 12,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "del",
+      "hid": 76,
+      "keyIndex": 119,
+      "ledIndex": 119,
+      "row": 0,
+      "col": 13,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "~`",
+      "hid": 53,
+      "keyIndex": 19,
+      "ledIndex": 19,
+      "row": 1,
+      "col": 0,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "!1",
+      "hid": 30,
+      "keyIndex": 20,
+      "ledIndex": 20,
+      "row": 1,
+      "col": 1,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "@2",
+      "hid": 31,
+      "keyIndex": 21,
+      "ledIndex": 21,
+      "row": 1,
+      "col": 2,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "#3",
+      "hid": 32,
+      "keyIndex": 22,
+      "ledIndex": 22,
+      "row": 1,
+      "col": 3,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "$4",
+      "hid": 33,
+      "keyIndex": 23,
+      "ledIndex": 23,
+      "row": 1,
+      "col": 4,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "%5",
+      "hid": 34,
+      "keyIndex": 24,
+      "ledIndex": 24,
+      "row": 1,
+      "col": 5,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "^6",
+      "hid": 35,
+      "keyIndex": 25,
+      "ledIndex": 25,
+      "row": 1,
+      "col": 6,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "&7",
+      "hid": 36,
+      "keyIndex": 26,
+      "ledIndex": 26,
+      "row": 1,
+      "col": 7,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "*8",
+      "hid": 37,
+      "keyIndex": 27,
+      "ledIndex": 27,
+      "row": 1,
+      "col": 8,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "(9",
+      "hid": 38,
+      "keyIndex": 28,
+      "ledIndex": 28,
+      "row": 1,
+      "col": 9,
+      "fnLayerDisable": false
+    },
+    {
+      "name": ")0",
+      "hid": 39,
+      "keyIndex": 29,
+      "ledIndex": 29,
+      "row": 1,
+      "col": 10,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "_-",
+      "hid": 45,
+      "keyIndex": 30,
+      "ledIndex": 30,
+      "row": 1,
+      "col": 11,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "+=",
+      "hid": 46,
+      "keyIndex": 31,
+      "ledIndex": 31,
+      "row": 1,
+      "col": 12,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "Backspace",
+      "hid": 42,
+      "keyIndex": 103,
+      "ledIndex": 103,
+      "row": 1,
+      "col": 13,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "home",
+      "hid": 74,
+      "keyIndex": 117,
+      "ledIndex": 117,
+      "row": 1,
+      "col": 14,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "Tab",
+      "hid": 43,
+      "keyIndex": 37,
+      "ledIndex": 37,
+      "row": 2,
+      "col": 0,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "Q",
+      "hid": 20,
+      "keyIndex": 38,
+      "ledIndex": 38,
+      "row": 2,
+      "col": 1,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "W",
+      "hid": 26,
+      "keyIndex": 39,
+      "ledIndex": 39,
+      "row": 2,
+      "col": 2,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "E",
+      "hid": 8,
+      "keyIndex": 40,
+      "ledIndex": 40,
+      "row": 2,
+      "col": 3,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "R",
+      "hid": 21,
+      "keyIndex": 41,
+      "ledIndex": 41,
+      "row": 2,
+      "col": 4,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "T",
+      "hid": 23,
+      "keyIndex": 42,
+      "ledIndex": 42,
+      "row": 2,
+      "col": 5,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "Y",
+      "hid": 28,
+      "keyIndex": 43,
+      "ledIndex": 43,
+      "row": 2,
+      "col": 6,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "U",
+      "hid": 24,
+      "keyIndex": 44,
+      "ledIndex": 44,
+      "row": 2,
+      "col": 7,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "I",
+      "hid": 12,
+      "keyIndex": 45,
+      "ledIndex": 45,
+      "row": 2,
+      "col": 8,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "O",
+      "hid": 18,
+      "keyIndex": 46,
+      "ledIndex": 46,
+      "row": 2,
+      "col": 9,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "P",
+      "hid": 19,
+      "keyIndex": 47,
+      "ledIndex": 47,
+      "row": 2,
+      "col": 10,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "{[",
+      "hid": 47,
+      "keyIndex": 48,
+      "ledIndex": 48,
+      "row": 2,
+      "col": 11,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "}}",
+      "hid": 48,
+      "keyIndex": 49,
+      "ledIndex": 49,
+      "row": 2,
+      "col": 12,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "|\\",
+      "hid": 49,
+      "keyIndex": 67,
+      "ledIndex": 67,
+      "row": 2,
+      "col": 13,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "end",
+      "hid": 77,
+      "keyIndex": 120,
+      "ledIndex": 120,
+      "row": 2,
+      "col": 14,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "CapsLock",
+      "hid": 57,
+      "keyIndex": 55,
+      "ledIndex": 55,
+      "row": 3,
+      "col": 0,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "A",
+      "hid": 4,
+      "keyIndex": 56,
+      "ledIndex": 56,
+      "row": 3,
+      "col": 1,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "S",
+      "hid": 22,
+      "keyIndex": 57,
+      "ledIndex": 57,
+      "row": 3,
+      "col": 2,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "D",
+      "hid": 7,
+      "keyIndex": 58,
+      "ledIndex": 58,
+      "row": 3,
+      "col": 3,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "F",
+      "hid": 9,
+      "keyIndex": 59,
+      "ledIndex": 59,
+      "row": 3,
+      "col": 4,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "G",
+      "hid": 10,
+      "keyIndex": 60,
+      "ledIndex": 60,
+      "row": 3,
+      "col": 5,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "H",
+      "hid": 11,
+      "keyIndex": 61,
+      "ledIndex": 61,
+      "row": 3,
+      "col": 6,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "J",
+      "hid": 13,
+      "keyIndex": 62,
+      "ledIndex": 62,
+      "row": 3,
+      "col": 7,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "K",
+      "hid": 14,
+      "keyIndex": 63,
+      "ledIndex": 63,
+      "row": 3,
+      "col": 8,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "L",
+      "hid": 15,
+      "keyIndex": 64,
+      "ledIndex": 64,
+      "row": 3,
+      "col": 9,
+      "fnLayerDisable": false
+    },
+    {
+      "name": ":;",
+      "hid": 51,
+      "keyIndex": 65,
+      "ledIndex": 65,
+      "row": 3,
+      "col": 10,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "\"'",
+      "hid": 52,
+      "keyIndex": 66,
+      "ledIndex": 66,
+      "row": 3,
+      "col": 11,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "Enter",
+      "hid": 40,
+      "keyIndex": 85,
+      "ledIndex": 85,
+      "row": 3,
+      "col": 13,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "Shift_L",
+      "hid": 225,
+      "keyIndex": 73,
+      "ledIndex": 73,
+      "row": 4,
+      "col": 0,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "Z",
+      "hid": 29,
+      "keyIndex": 74,
+      "ledIndex": 74,
+      "row": 4,
+      "col": 2,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "X",
+      "hid": 27,
+      "keyIndex": 75,
+      "ledIndex": 75,
+      "row": 4,
+      "col": 3,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "C",
+      "hid": 6,
+      "keyIndex": 76,
+      "ledIndex": 76,
+      "row": 4,
+      "col": 4,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "V",
+      "hid": 25,
+      "keyIndex": 77,
+      "ledIndex": 77,
+      "row": 4,
+      "col": 5,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "B",
+      "hid": 5,
+      "keyIndex": 78,
+      "ledIndex": 78,
+      "row": 4,
+      "col": 6,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "N",
+      "hid": 17,
+      "keyIndex": 79,
+      "ledIndex": 79,
+      "row": 4,
+      "col": 7,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "M",
+      "hid": 16,
+      "keyIndex": 80,
+      "ledIndex": 80,
+      "row": 4,
+      "col": 8,
+      "fnLayerDisable": false
+    },
+    {
+      "name": ",<",
+      "hid": 54,
+      "keyIndex": 81,
+      "ledIndex": 81,
+      "row": 4,
+      "col": 9,
+      "fnLayerDisable": false
+    },
+    {
+      "name": ".>",
+      "hid": 55,
+      "keyIndex": 82,
+      "ledIndex": 82,
+      "row": 4,
+      "col": 10,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "/?",
+      "hid": 56,
+      "keyIndex": 83,
+      "ledIndex": 83,
+      "row": 4,
+      "col": 11,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "Shift_R",
+      "hid": 229,
+      "keyIndex": 84,
+      "ledIndex": 84,
+      "row": 4,
+      "col": 13,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "↑",
+      "hid": 82,
+      "keyIndex": 101,
+      "ledIndex": 101,
+      "row": 4,
+      "col": 14,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "Ctrl_L",
+      "hid": 224,
+      "keyIndex": 91,
+      "ledIndex": 91,
+      "row": 5,
+      "col": 0,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "Win_L",
+      "hid": 227,
+      "keyIndex": 92,
+      "ledIndex": 92,
+      "row": 5,
+      "col": 1,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "Alt_L",
+      "hid": 226,
+      "keyIndex": 93,
+      "ledIndex": 93,
+      "row": 5,
+      "col": 2,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "Space",
+      "hid": 44,
+      "keyIndex": 94,
+      "ledIndex": 94,
+      "row": 5,
+      "col": 6,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "Alt_R",
+      "hid": 230,
+      "keyIndex": 95,
+      "ledIndex": 95,
+      "row": 5,
+      "col": 9,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "Fn",
+      "hid": 175,
+      "keyIndex": 96,
+      "ledIndex": 96,
+      "row": 5,
+      "col": 10,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "Ctrl_R",
+      "hid": 228,
+      "keyIndex": 98,
+      "ledIndex": 98,
+      "row": 5,
+      "col": 11,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "←",
+      "hid": 80,
+      "keyIndex": 99,
+      "ledIndex": 99,
+      "row": 5,
+      "col": 12,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "↓",
+      "hid": 81,
+      "keyIndex": 100,
+      "ledIndex": 100,
+      "row": 5,
+      "col": 13,
+      "fnLayerDisable": false
+    },
+    {
+      "name": "→",
+      "hid": 79,
+      "keyIndex": 102,
+      "ledIndex": 102,
+      "row": 5,
+      "col": 14,
+      "fnLayerDisable": false
+    }
+  ]
+}

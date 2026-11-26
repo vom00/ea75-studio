@@ -1,0 +1,7 @@
+﻿HidD_SetFeature: string 0x56ff4c, GetProcAddress at 0x450a7e, stored in 0x5950a0; 1 uses: 0x451368:call
+HidD_GetFeature: string 0x56ff3c, GetProcAddress at 0x450a94, stored in 0x59509c; 0 uses: 
+HidD_SetOutputReport: string not present
+HidD_GetInputReport: string not present
+ReadFile: IAT 0x5560d4; 5 uses: 0x451265:call 0x460ea3:call 0x460f32:call 0x461179:call 0x463a08:jmp
+WriteFile: IAT 0x5560dc; 5 uses: 0x45119d:call 0x45a6f3:call 0x462cbb:call 0x4635fa:call 0x463a0e:jmp
+DeviceIoControl: IAT 0x5560e0; 1 uses: 0x451427:call

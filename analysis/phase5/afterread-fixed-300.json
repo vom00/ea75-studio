@@ -1,0 +1,35 @@
+{
+ "at": "2026-11-26T06:03:52.670Z",
+ "afterread": [
+  {
+   "step": "read",
+   "status": "f5:1 02:1",
+   "lit": 80,
+   "distinct": 55,
+   "avg": "af9679",
+   "esc": "fdf6da",
+   "space": "fae4c7"
+  },
+  {
+   "step": "write green 300 ms after the read",
+   "status": "18:1 13:1 00:0 02:1 f0:1",
+   "checksum": 519
+  },
+  {
+   "step": "write blue (no read before it)",
+   "status": "18:1 13:1 00:255 02:1 f0:1",
+   "checksum": 519
+  }
+ ],
+ "restored": {
+  "ms": 468,
+  "checksum": 599,
+  "status": "18:1 13:1 fe:34 02:1 f0:1",
+  "lit": 80,
+  "distinct": 56,
+  "avg": "97a174",
+  "esc": "fdfdfd",
+  "space": "d86fd4"
+ },
+ "readRetries": 0
+}

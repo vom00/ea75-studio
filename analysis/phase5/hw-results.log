@@ -1,0 +1,46 @@
+﻿{"mode":1,"name":"Static","ms":459,"checksum":647,"warnings":[],"lit":80,"distinct":1,"avg":"fd7f00","esc":"fd7f00","space":"fd7f00","changedBetweenReads":0}
+{"mode":2,"name":"Single On","ms":2968,"checksum":648,"warnings":[],"lit":0,"distinct":1,"avg":"000000","esc":"000000","space":"000000","changedBetweenReads":0}
+{"mode":3,"name":"Single Off","ms":2967,"checksum":649,"warnings":[],"lit":80,"distinct":1,"avg":"fd7f00","esc":"fd7f00","space":"fd7f00","changedBetweenReads":0}
+{"mode":4,"name":"Glittering","ms":2965,"checksum":650,"warnings":[],"lit":70,"distinct":59,"avg":"753a00","esc":"653200","space":"3b1d00","changedBetweenReads":80}
+{"mode":5,"name":"Fluttering","ms":2971,"checksum":651,"warnings":[],"lit":33,"distinct":22,"avg":"3a1d00","esc":"a85400","space":"753a00","changedBetweenReads":41}
+{"mode":6,"name":"Colourful","ms":2966,"checksum":652,"warnings":[],"lit":80,"distinct":37,"avg":"707478","esc":"15fd00","space":"c500fd","changedBetweenReads":80}
+{"mode":7,"name":"Breath","ms":2968,"checksum":653,"warnings":[],"lit":80,"distinct":3,"avg":"2a1500","esc":"281400","space":"2b1500","changedBetweenReads":80}
+{"mode":8,"name":"Spectrum","ms":2968,"checksum":654,"warnings":[],"lit":80,"distinct":4,"avg":"00d9fd","esc":"00c5fd","space":"00e0fd","changedBetweenReads":80}
+{"mode":9,"name":"Outward","ms":2969,"checksum":655,"warnings":[],"lit":80,"distinct":36,"avg":"753a00","esc":"2e1700","space":"ae5700","changedBetweenReads":80}
+{"mode":10,"name":"Scrolling","ms":2969,"checksum":656,"warnings":[],"lit":80,"distinct":13,"avg":"773c00","esc":"cf6800","space":"3c1e00","changedBetweenReads":80}
+{"mode":11,"name":"Rolling","ms":2969,"checksum":657,"warnings":[],"lit":80,"distinct":41,"avg":"814100","esc":"7f4000","space":"cf6800","changedBetweenReads":77}
+{"mode":12,"name":"Rotating","ms":2970,"checksum":658,"warnings":[],"lit":80,"distinct":31,"avg":"8a4500","esc":"7f4000","space":"c86400","changedBetweenReads":80}
+{"mode":13,"name":"Explode","ms":2971,"checksum":659,"warnings":[],"lit":0,"distinct":1,"avg":"000000","esc":"000000","space":"000000","changedBetweenReads":0}
+{"mode":14,"name":"Launch","ms":2969,"checksum":660,"warnings":[],"lit":0,"distinct":1,"avg":"000000","esc":"000000","space":"000000","changedBetweenReads":0}
+{"mode":15,"name":"Ripples","ms":2970,"checksum":661,"warnings":[],"lit":0,"distinct":1,"avg":"000000","esc":"000000","space":"000000","changedBetweenReads":0}
+{"mode":16,"name":"Flowing","ms":2970,"checksum":662,"warnings":[],"lit":11,"distinct":12,"avg":"130900","esc":"000000","space":"000000","changedBetweenReads":17}
+{"mode":17,"name":"Pulsating","ms":2980,"checksum":663,"warnings":[],"lit":45,"distinct":31,"avg":"512900","esc":"000000","space":"000000","changedBetweenReads":76}
+{"mode":18,"name":"Tilt","ms":2975,"checksum":664,"warnings":[],"lit":41,"distinct":25,"avg":"452200","esc":"080400","space":"1d0e00","changedBetweenReads":60}
+{"mode":19,"name":"Shuttle","ms":2969,"checksum":665,"warnings":[],"lit":30,"distinct":28,"avg":"311800","esc":"000000","space":"000000","changedBetweenReads":41}
+{"mode":0,"name":"Off","ms":2970,"checksum":255,"warnings":[],"lit":0,"distinct":1,"avg":"000000","esc":"000000","space":"000000","changedBetweenReads":0}
+{"brightness":0,"lit":0,"distinct":1,"avg":"000000","esc":"000000","space":"000000"}
+{"brightness":1,"lit":80,"distinct":1,"avg":"2f2f2f","esc":"2f2f2f","space":"2f2f2f"}
+{"brightness":2,"lit":80,"distinct":1,"avg":"5f5f5f","esc":"5f5f5f","space":"5f5f5f"}
+{"brightness":3,"lit":80,"distinct":1,"avg":"8e8e8e","esc":"8e8e8e","space":"8e8e8e"}
+{"brightness":4,"lit":80,"distinct":1,"avg":"bebebe","esc":"bebebe","space":"bebebe"}
+{"brightness":5,"lit":80,"distinct":1,"avg":"fdfdfd","esc":"fdfdfd","space":"fdfdfd"}
+{"mode":10,"name":"Scrolling","speed":0,"dir":0,"gx":0.3,"gy":-56.2,"dh":56.3,"hued":80,"changed":80}
+{"mode":10,"name":"Scrolling","speed":0,"dir":1,"gx":-0.2,"gy":-56,"dh":2.7,"hued":80,"changed":80}
+{"mode":10,"name":"Scrolling","speed":0,"dir":2,"gx":-0.3,"gy":-56,"dh":2.8,"hued":80,"changed":80}
+{"mode":10,"name":"Scrolling","speed":0,"dir":3,"gx":0.3,"gy":-56.2,"dh":56.3,"hued":80,"changed":80}
+{"mode":10,"name":"Scrolling","speed":5,"dir":0,"gx":0.8,"gy":-51.9,"dh":-127.9,"hued":80,"changed":80}
+{"mode":10,"name":"Scrolling","speed":5,"dir":1,"gx":-0.8,"gy":-60.5,"dh":128.3,"hued":80,"changed":80}
+{"mode":10,"name":"Scrolling","speed":5,"dir":2,"gx":-0.9,"gy":-60.4,"dh":128.1,"hued":80,"changed":80}
+{"mode":10,"name":"Scrolling","speed":5,"dir":3,"gx":0.8,"gy":-52.1,"dh":-128.1,"hued":80,"changed":80}
+{"mode":11,"name":"Rolling","speed":0,"dir":0,"gx":-17.7,"gy":2.5,"dh":-152.2,"hued":80,"changed":80}
+node : FAILED: TypeError: Cannot read properties of undefined (reading 'r')
+At line:1 char:388
++ ... 5_GAP = ''; node cli/hwtest.ts all ..\analysis\phase5\hw-results.json ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (FAILED: TypeErr...d (reading 'r'):String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+    at hue (file:///C:/Users/Vyom/ea75-studio/app/cli/hwtest.ts:19:15)
+    at motion (file:///C:/Users/Vyom/ea75-studio/app/cli/hwtest.ts:33:41)
+    at main (file:///C:/Users/Vyom/ea75-studio/app/cli/hwtest.ts:135:52)
+{"restored":"Single Off #222AFE rainbow B5 S5 D0","ms":2465,"checksum":599,"status":"18:1 13:1 22:254 02:1 f0:1","lit":80,"distinct":54,"avg":"b0a794","esc":"218921","space":"e1a668"}

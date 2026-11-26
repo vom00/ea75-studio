@@ -1,0 +1,9 @@
+﻿{"cmdPace":1,"dataPace":2,"burst":0,"perFrameMs":60.9,"fps":16.4,"keysWrong":0}
+{"cmdPace":1,"dataPace":2,"burst":1,"perFrameMs":61.4,"fps":16.3,"keysWrong":0}
+{"cmdPace":1,"dataPace":2,"burst":2,"perFrameMs":60.9,"fps":16.4,"keysWrong":0}
+{"cmdPace":1,"dataPace":1,"burst":0,"perFrameMs":48,"fps":20.8,"keysWrong":0}
+FAILED: AckError: Live frame: no ack for 04 20 (got 04 20 00 00 00 00 00 00)
+    at Runner.steps (file:///C:/Users/Vyom/ea75-studio/app/src/protocol/runner.ts:113:97)
+    at async Runner.exec (file:///C:/Users/Vyom/ea75-studio/app/src/protocol/runner.ts:71:14)
+{"restored":"Single Off #222AFE rainbow B5 S5 D0","ms":3455,"checksum":599,"status":"18:1 13:1 22:254 02:1 f0:1","lit":80,"distinct":49,"avg":"a7a56f","esc":"4068df","space":"7f2929"}
+{"readRetries":0}

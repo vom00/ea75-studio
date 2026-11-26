@@ -1,0 +1,11 @@
+﻿{"dataPace":2,"burst":0,"perFrameMs":71.1,"fps":14.1,"keysWrong":0}
+{"dataPace":2,"burst":1,"perFrameMs":196,"fps":5.1,"keysWrong":0}
+{"dataPace":2,"burst":2,"perFrameMs":195.6,"fps":5.1,"keysWrong":0}
+{"dataPace":1,"burst":0,"perFrameMs":193.5,"fps":5.2,"keysWrong":0}
+{"dataPace":1,"burst":1,"perFrameMs":193.9,"fps":5.2,"keysWrong":0}
+{"dataPace":1,"burst":2,"perFrameMs":194,"fps":5.2,"keysWrong":0}
+{"dataPace":0,"burst":0,"perFrameMs":184.6,"fps":5.4,"keysWrong":0}
+{"dataPace":0,"burst":1,"perFrameMs":184.3,"fps":5.4,"keysWrong":0}
+{"dataPace":0,"burst":2,"perFrameMs":185.2,"fps":5.4,"keysWrong":0}
+{"restored":"Single Off #222AFE rainbow B5 S5 D0","ms":2367,"checksum":599,"status":"18:1 13:1 22:254 02:1 f0:1","lit":80,"distinct":54,"avg":"a2977f","esc":"9a651e","space":"7bfa00"}
+{"readRetries":0}

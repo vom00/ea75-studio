@@ -1,0 +1,14 @@
+node_modules/
+dist/
+
+# Kept on disk for analysis, never in git: the copy of the maker's install folder, your own settings database copy,
+# and the strings dumped from the maker's binary.
+analysis/official-app-copy/
+analysis/stock-db-copy/
+analysis/static/*.strings.txt
+
+# Third-party projects read as prior art (their own licences).
+analysis/prior-art/
+
+# Raw hook logs (16 MB). The cases the tests use are extracted into app/test/fixtures/.
+analysis/captures/*.jsonl

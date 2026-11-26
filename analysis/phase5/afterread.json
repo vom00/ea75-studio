@@ -1,0 +1,13 @@
+{
+ "at": "2026-11-26T03:29:45.923Z",
+ "error": "Cannot read properties of undefined (reading 'length')",
+ "restored": {
+  "ms": 465,
+  "status": "18:0 13:0 22:254 02:0 f0:0",
+  "lit": 0,
+  "distinct": 1,
+  "avg": "000000",
+  "esc": "------",
+  "space": "------"
+ }
+}

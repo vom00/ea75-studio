@@ -1,0 +1,27 @@
+{
+ "at": "2026-11-26T08:01:54.712Z",
+ "screen": {
+  "tx": "Screen upload (16 pages)",
+  "ms": 2780,
+  "status": "18:1 72:1 02:1",
+  "checksum": 0,
+  "pagesAnswered": 16,
+  "pages": 16,
+  "firstAnswer": "015a020000000000",
+  "answers": [
+   "015a020000000000"
+  ],
+  "warnings": []
+ },
+ "restored": {
+  "ms": 468,
+  "checksum": 599,
+  "status": "18:1 13:1 fe:34 02:1 f0:1",
+  "lit": 79,
+  "distinct": 59,
+  "avg": "9da07b",
+  "esc": "329fc7",
+  "space": "351405"
+ },
+ "readRetries": 0
+}

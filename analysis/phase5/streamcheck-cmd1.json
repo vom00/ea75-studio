@@ -1,0 +1,15 @@
+{
+ "at": "2026-11-26T03:43:42.545Z",
+ "error": "Live frame: no ack for 04 20 (got 04 20 00 00 00 00 00 00)",
+ "restored": {
+  "ms": 3455,
+  "checksum": 599,
+  "status": "18:1 13:1 22:254 02:1 f0:1",
+  "lit": 80,
+  "distinct": 49,
+  "avg": "a7a56f",
+  "esc": "4068df",
+  "space": "7f2929"
+ },
+ "readRetries": 0
+}

@@ -1,0 +1,9 @@
+﻿== 6 calls to 0x44efa0
+  call @0x427fd0  [-84]=04 20
+  call @0x4281e3  (no immediate header stores in 96 bytes)
+  call @0x42820f  [-84]=04 02
+  call @0x432930  [-84]=04 20
+  call @0x432a8b  (no immediate header stores in 96 bytes)
+  call @0x432ab7  [-84]=04 02
+== 1 calls to 0x44f280
+  call @0x42ae43  [-684]=04 F5

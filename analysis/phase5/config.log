@@ -1,0 +1,5 @@
+﻿{"tx":"Keyboard options","ms":363,"status":"18:1 17:1 01:0 02:1","checksum":259,"warnings":[]}
+{"tx":"Key layer: top","ms":1216,"status":"18:1 11:1 00:0 00:0 00:0 00:0 00:0 00:0 00:0 00:0 00:0 02:1 f0:1","checksum":255,"warnings":[]}
+{"tx":"Macros","ms":748,"status":"19:1 15:1 02:1","checksum":816,"warnings":[]}
+{"restored":"Single Off #FE2A22 rainbow B5 S5 D0","ms":466,"checksum":599,"status":"18:1 13:1 fe:34 02:1 f0:1","lit":80,"distinct":54,"avg":"8d8f79","esc":"1d8efd","space":"00fd00"}
+{"readRetries":0}

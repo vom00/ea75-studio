@@ -1,0 +1,28 @@
+﻿== 5 calls to 0x451130
+  call @0x44f238  (no immediate header stores in 96 bytes)
+  call @0x44f5a3  (no immediate header stores in 96 bytes)
+  call @0x44f5e6  (no immediate header stores in 96 bytes)
+  call @0x44f75e  (no immediate header stores in 96 bytes)
+  call @0x44f7a7  (no immediate header stores in 96 bytes)
+== 6 calls to 0x451210
+  call @0x4351f6  (no immediate header stores in 96 bytes)
+  call @0x44f256  (no immediate header stores in 96 bytes)
+  call @0x44f564  b[-73]=00
+  call @0x44f572  b[-73]=00
+  call @0x44f630  (no immediate header stores in 96 bytes)
+  call @0x44f7f5  (no immediate header stores in 96 bytes)
+== 7 calls to 0x451350
+  call @0x44ee56  b[-73]=00
+  call @0x44ef14  b[-73]=01
+  call @0x44ef45  (no immediate header stores in 96 bytes)
+  call @0x44f046  b[-73]=00
+  call @0x44f0b6  (no immediate header stores in 96 bytes)
+  call @0x44f159  b[-73]=01
+  call @0x44f32d  b[-141]=00
+== 6 calls to 0x4513f0
+  call @0x44ee9c  (no immediate header stores in 96 bytes)
+  call @0x44f083  (no immediate header stores in 96 bytes)
+  call @0x44f0ef  (no immediate header stores in 96 bytes)
+  call @0x44f368  (no immediate header stores in 96 bytes)
+  call @0x44f3af  (no immediate header stores in 96 bytes)
+  call @0x44f426  b[-141]=00

@@ -1,0 +1,28 @@
+﻿HID\VID_0C45&PID_800A&MI_00\A&172830D6&0&0000  [HID Keyboard Device]
+  UsagePage=0x0001 Usage=0x0006  InputLen=9 OutputLen=2 FeatureLen=0
+    Input: id=0x00 page=0x0007 buttons
+    Output: id=0x00 page=0x0008 buttons
+HID\VID_0C45&PID_800A&MI_01&COL01\A&3AFF6E98&0&0000  [HID-compliant consumer control device]
+  UsagePage=0x000C Usage=0x0001  InputLen=3 OutputLen=0 FeatureLen=0
+    Input: id=0x03 page=0x000C buttons
+HID\VID_0C45&PID_800A&MI_01&COL02\A&3AFF6E98&0&0001  [HID-compliant system controller]
+  UsagePage=0x0001 Usage=0x0080  InputLen=2 OutputLen=0 FeatureLen=0
+    Input: id=0x02 page=0x0001 buttons
+HID\VID_0C45&PID_800A&MI_01&COL03\A&3AFF6E98&0&0002  [HID Keyboard Device]
+  UsagePage=0x0001 Usage=0x0006  InputLen=16 OutputLen=0 FeatureLen=0
+    Input: id=0x01 page=0x0007 buttons
+HID\VID_0C45&PID_800A&MI_01&COL04\A&3AFF6E98&0&0003  [HID-compliant mouse]
+  UsagePage=0x0001 Usage=0x0002  InputLen=5 OutputLen=0 FeatureLen=0
+    Input: id=0x06 page=0x0001 usage=0x0038 1x8bit; id=0x06 page=0x0001 usage=0x0031 1x8bit; id=0x06 page=0x0001 usage=0x0030 1x8bit; id=0x06 page=0x0009 buttons
+HID\VID_0C45&PID_800A&MI_01&COL05\A&3AFF6E98&0&0004  [HID-compliant vendor-defined device]
+  UsagePage=0xFFFF Usage=0x0001  InputLen=4 OutputLen=0 FeatureLen=0
+    Input: id=0x05 page=0xFFFF usage=0x0001 3x8bit
+HID\VID_0C45&PID_800A&MI_02\A&29F3BF98&0&0000  [HID-compliant vendor-defined device]
+  UsagePage=0xFF68 Usage=0x0061  InputLen=65 OutputLen=4097 FeatureLen=0
+    Input: id=0x00 page=0xFF68 usage=0x0062 64x8bit
+    Output: id=0x00 page=0xFF68 usage=0x0063 4096x8bit
+HID\VID_0C45&PID_800A&MI_03\A&61C81D6&0&0000  [HID-compliant vendor-defined device]
+  UsagePage=0xFF13 Usage=0x0001  InputLen=65 OutputLen=65 FeatureLen=65
+    Input: id=0x00 page=0xFF13 usage=0x0002 64x8bit
+    Output: id=0x00 page=0xFF13 usage=0x0003 64x8bit
+    Feature: id=0x00 page=0xFF13 usage=0xFF00 64x8bit
