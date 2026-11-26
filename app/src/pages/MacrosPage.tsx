@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { Button, DirtyDot, Empty, IconButton, PageHead, Panel, Segmented, TextInput } from '../components/ui.tsx';
 import { Icon } from '../components/icons.tsx';
 import { applyMacros } from '../lib/actions.ts';
+import { okToSend } from '../components/firstSend.ts';
 import { useDevice } from '../lib/device.ts';
 import { hidForCode } from '../lib/effects.ts';
 import { textToSteps } from '../lib/macroText.ts';
@@ -107,7 +108,7 @@ export function MacrosPage() {
           actions={
             <>
               <DirtyDot dirty={dirty} />
-              <Button tone="primary" onClick={() => applyMacros()} disabled={!connected || over} icon={<Icon name="send" size={16} />}>Send macros</Button>
+              <Button tone="primary" onClick={() => okToSend('macros') && applyMacros()} disabled={!connected || over} icon={<Icon name="send" size={16} />}>Send macros</Button>
             </>
           }
         />

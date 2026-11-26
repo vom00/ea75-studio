@@ -3,6 +3,7 @@ import { Keyboard } from '../components/Keyboard.tsx';
 import { Button, DirtyDot, Empty, PageHead, Panel, Segmented, Select } from '../components/ui.tsx';
 import { Icon } from '../components/icons.tsx';
 import { applyLayer } from '../lib/actions.ts';
+import { okToSend } from '../components/firstSend.ts';
 import { useDevice } from '../lib/device.ts';
 import { hidForCode } from '../lib/effects.ts';
 import { editDoc, editUi, isDirty, useStore } from '../lib/store.ts';
@@ -91,7 +92,7 @@ export function KeysPage() {
           actions={
             <>
               <DirtyDot dirty={dirty} />
-              <Button tone="primary" onClick={() => applyLayer(layer)} disabled={!connected} icon={<Icon name="send" size={16} />}>
+              <Button tone="primary" onClick={() => okToSend('keymap') && applyLayer(layer)} disabled={!connected} icon={<Icon name="send" size={16} />}>
                 Send {layer === 'top' ? 'main' : 'Fn'} layer
               </Button>
             </>

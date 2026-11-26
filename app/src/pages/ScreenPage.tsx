@@ -4,6 +4,7 @@ import { Button, Empty, IconButton, PageHead, Panel, Segmented, Slider, TextInpu
 import { Icon } from '../components/icons.tsx';
 import { ColorPicker } from '../components/ColorPicker.tsx';
 import { syncClock, uploadScreen } from '../lib/actions.ts';
+import { okToSend } from '../components/firstSend.ts';
 import { device, useDevice } from '../lib/device.ts';
 import { LCD, blankFrame, buildBlob, clampDelay, decodeFile, exportGif, frameId, quantize565, screen, useScreen } from '../lib/lcd.ts';
 import type { Fit, Frame } from '../lib/lcd.ts';
@@ -165,6 +166,7 @@ export function ScreenPage() {
   const totalPages = st.frames.length ? Math.ceil((LCD.HEADER + st.frames.length * LCD.W * LCD.H * 2) / PAGE_LEN) : 0;
   const upload = async () => {
     try {
+      if (!okToSend('screen')) return;
       const blob = buildBlob(st.frames, st.dither);
       await uploadScreen(blob);
     } catch (e) {

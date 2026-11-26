@@ -1,0 +1,132 @@
+{
+  "base": "http://localhost:5175/",
+  "widths": [
+    1024,
+    1440
+  ],
+  "pages": {
+    "effects": {
+      "axe": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "n": 9,
+          "targets": [
+            ".is-on.effect-card[role=\"radio\"] > .effect-tag",
+            ".field-label",
+            ".field-row > .link-btn",
+            ".palette:nth-child(2) > .palette-head > .palette-name[title=\"Double-click to rename\"]",
+            ".palette:nth-child(2) > .palette-head > .palette-tools > .link-btn[title=\"Add the current color\"]",
+            ".palette:nth-child(2) > .palette-head > .palette-tools > .danger.link-btn[title=\"Delete palette\"]"
+          ],
+          "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.92 (foreground color: #8a919d, background color: #3a3328, font size: 7.9pt (10.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+        }
+      ]
+    },
+    "perkey": {
+      "axe": []
+    },
+    "realtime": {
+      "axe": []
+    },
+    "music": {
+      "axe": []
+    },
+    "screen": {
+      "axe": [
+        {
+          "id": "aria-required-children",
+          "impact": "critical",
+          "help": "Certain ARIA roles must contain particular children",
+          "n": 1,
+          "targets": [
+            ".frames-strip"
+          ],
+          "summary": "Fix any of the following:\n  Element has children which are not allowed: button"
+        }
+      ]
+    },
+    "keys": {
+      "axe": []
+    },
+    "macros": {
+      "axe": []
+    },
+    "settings": {
+      "axe": []
+    },
+    "profiles": {
+      "axe": []
+    }
+  },
+  "checks": {
+    "demo-enter-1024": {
+      "cls": 0,
+      "firstMainChildTopBefore": 80,
+      "after": 80
+    },
+    "errors-1024": [],
+    "demo-enter-1440": {
+      "cls": 0,
+      "firstMainChildTopBefore": 80,
+      "after": 80
+    },
+    "perkeyKeyboard": {
+      "svgLabel": "Per-key color editor",
+      "svgRole": "img",
+      "svgTabIndex": null,
+      "focusableKeys": 80,
+      "keyRects": 241,
+      "tabStops": [
+        "button Disconnect @390,13",
+        "button[Import settings (JSON)]  @1356,12",
+        "button[Export settings (JSON)]  @1392,12",
+        "button Effects @10,96",
+        "button Per-key colors @10,134",
+        "button Real-time @10,172",
+        "button Music @10,210",
+        "button Screen @10,288",
+        "button Key mapping @10,326",
+        "button Macros @10,364",
+        "button Settings @10,402",
+        "button Profiles @10,480",
+        "button Activity log @10,848",
+        "button Read from keyboard @323,159",
+        "button Send to keyboard @515,159",
+        "button Paint @256,215",
+        "button Select @328,215",
+        "button Pick @406,215",
+        "button Erase @473,215",
+        "button  @1012,218",
+        "button All keys @269,696",
+        "button Alphanumerics @341,696",
+        "button Modifiers @452,696",
+        "button F1-F12 @535,696",
+        "button WASD @598,696",
+        "button Arrows @663,696",
+        "button Right column @731,696",
+        "button Function row @835,696",
+        "button Number row @936,696",
+        "button Top row @269,730",
+        "button Home row @343,730",
+        "button Bottom row @431,730",
+        "button Space row @526,730",
+        "button Invert @613,730",
+        "button None @674,730",
+        "div[Hue and saturation]  @1126,126",
+        "input[Brightness]  @1336,126",
+        "input[Hex color]  @1129,340",
+        "input  @1223,351",
+        "input  @1281,351"
+      ]
+    },
+    "paintStroke": {
+      "frames": 89,
+      "p50": 15,
+      "p95": 25.7,
+      "max": 36.3
+    },
+    "errors-1440": []
+  }
+}

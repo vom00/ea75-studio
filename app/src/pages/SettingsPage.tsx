@@ -1,6 +1,7 @@
 import { Button, DirtyDot, PageHead, Panel, Segmented, Toggle } from '../components/ui.tsx';
 import { Icon } from '../components/icons.tsx';
 import { applyOptions, syncClock } from '../lib/actions.ts';
+import { okToSend } from '../components/firstSend.ts';
 import { device, useDevice } from '../lib/device.ts';
 import { editDoc, isDirty, useStore } from '../lib/store.ts';
 import { BLOCKED_FUNCTIONS, CMD_USAGE_PAGE, DONGLE_PID, DONGLE_VID, LCD_USAGE_PAGE, USB_PID, USB_VID } from '../protocol/constants.ts';
@@ -34,7 +35,7 @@ export function SettingsPage() {
         actions={
           <>
             <DirtyDot dirty={dirty} />
-            <Button tone="primary" onClick={() => applyOptions()} disabled={!connected} icon={<Icon name="send" size={16} />}>Send options</Button>
+            <Button tone="primary" onClick={() => okToSend('settings') && applyOptions()} disabled={!connected} icon={<Icon name="send" size={16} />}>Send options</Button>
           </>
         }
       />

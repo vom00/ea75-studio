@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { Button, Empty, PageHead, Panel, TextInput } from '../components/ui.tsx';
 import { Icon } from '../components/icons.tsx';
 import { applyProfile } from '../lib/actions.ts';
+import { okToSend } from '../components/firstSend.ts';
 import { device, useDevice } from '../lib/device.ts';
 import { ONBOARD } from '../lib/effects.ts';
 import { editLib, getState, replaceDoc, uid, useStore } from '../lib/store.ts';
@@ -40,6 +41,7 @@ export function ProfilesPage() {
   };
   const load = (p: Profile) => { replaceDoc(p.doc); device.log('ok', `Loaded "${p.name}" into the editor (not sent).`); };
   const loadAndSend = async (p: Profile) => {
+    if (!okToSend('settings', 'keymap', 'macros')) return;
     replaceDoc(p.doc);
     if (await applyProfile(getState().doc, p.active ?? 'lighting')) device.log('ok', `Sent profile "${p.name}" to the keyboard.`);
   };
