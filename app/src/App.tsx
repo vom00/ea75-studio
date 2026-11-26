@@ -74,10 +74,9 @@ export function App() {
           <motion.div
             key={tab}
             className="page"
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
-            transition={{ duration: 0.16, ease: [0.2, 0.7, 0.2, 1] }}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0, transition: { duration: 0.24, ease: [0.16, 1, 0.3, 1] } }}
+            exit={{ opacity: 0, transition: { duration: 0.17, ease: [0.16, 1, 0.3, 1] } }}
           >
             <Page />
           </motion.div>

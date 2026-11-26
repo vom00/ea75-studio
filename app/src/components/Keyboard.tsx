@@ -1,20 +1,30 @@
-// The keyboard drawn to scale from the measured layout (1u = 19.05 mm). Static colors render through React (one
-// memoised key at a time); animated previews write fills straight to the SVG each frame.
+// The keyboard drawn to scale from the measured layout (1u = 19.05 mm), in the Underglow look: dark caps lit from below
+// (the skirt carries the LED color, the top face only a tint, the legend shines through), light between the keys and
+// light spilling onto the desk. Both glows come from one 128 px canvas scaled up with a CSS blur, not SVG filters.
+// Static colors render through React (one memoised key at a time); animated previews write fills straight to the DOM
+// each frame.
 // Keys are reachable from the keyboard: one Tab stop (roving), arrows move between keys, Enter or Space uses the
 // current tool on the focused key, Shift+arrows extend a selection, Escape clears it.
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from 'react';
-import { BOARD_H, BOARD_W, KEYS, UNIT_MM } from '../protocol/layout.ts';
+import { BOARD_H, BOARD_W, KEYS } from '../protocol/layout.ts';
 import type { KeyDef } from '../protocol/layout.ts';
 import type { RGB } from '../protocol/packets.ts';
-import { cssRgb, luminance, rgbToHex } from '../lib/color.ts';
+import { cssRgb, rgbToHex } from '../lib/color.ts';
 
 const U = 60; // px per key unit in SVG space
-const PAD = 18;
-const GAP = 4; // visual gap inside each key cell
+const PAD = 26;
+const GAP = 5; // visual gap inside each key cell
 const VW = BOARD_W * U + PAD * 2;
 const VH = BOARD_H * U + PAD * 2;
-const CAP = { r: 36, g: 39, b: 46 };
+/** The plate the keys sit in, inside the case. */
+const PLATE = { x: PAD - 8, y: PAD - 8, w: VW - PAD * 2 + 16, h: VH - PAD * 2 + 16, r: 12 };
+/** The glow canvas: the whole drawing at 128 px wide. */
+const GW = 128;
+const GH = Math.round((GW * VH) / VW);
+const pct = (v: number, of: number) => `${((v / of) * 100).toFixed(3)}%`;
+/** SVG units as container-width units, so CSS blurs scale with the drawing. */
+const cqw = (v: number) => `${((v / VW) * 100).toFixed(3)}cqw`;
 
 export type KeyboardTool = 'brush' | 'erase' | 'picker' | 'select' | 'focus' | 'none';
 
@@ -24,7 +34,7 @@ export interface KeyboardProps {
   /** Stops the animation loop on its current frame (the pause control for looping previews). */
   paused?: boolean;
   tool?: KeyboardTool;
-  /** The paint colour, shown on the key under the pointer and on the cursor. */
+  /** The paint color, shown on the key under the pointer and on the cursor. */
   brushColor?: string;
   selection?: readonly number[];
   focus?: number | null;
@@ -40,18 +50,40 @@ export interface KeyboardProps {
   label?: string;
 }
 
-/** What a lit key looks like: the LED color over a dark cap. */
-function capFill(c: RGB | undefined): RGB {
-  if (!c) return CAP;
-  return { r: CAP.r + c.r * (1 - CAP.r / 255), g: CAP.g + c.g * (1 - CAP.g / 255), b: CAP.b + c.b * (1 - CAP.b / 255) };
+/** A dark cap lit from below: the skirt takes the LED color, the top face a tint, the legend shines through. */
+interface Look { skirt: string; face: string; ink: string }
+const UNLIT: Look = { skirt: '#2b2e34', face: '#34373e', ink: '#a3a8b1' };
+const mixTo = (a: readonly [number, number, number], c: RGB, t: number) =>
+  `rgb(${Math.round(a[0] + (c.r - a[0]) * t)} ${Math.round(a[1] + (c.g - a[1]) * t)} ${Math.round(a[2] + (c.b - a[2]) * t)})`;
+const lit = (c: RGB | undefined): c is RGB => !!c && !!(c.r || c.g || c.b);
+function look(c: RGB | undefined): Look {
+  if (!lit(c)) return UNLIT;
+  return { skirt: mixTo([40, 43, 49], c, 0.42), face: mixTo([50, 54, 61], c, 0.2), ink: mixTo([c.r, c.g, c.b], { r: 255, g: 255, b: 255 }, 0.55) };
 }
-const ink = (fill: RGB) => (luminance(fill) > 0.36 ? '#121316' : '#e9eaee');
-const glowAlpha = (c: RGB | undefined) => (c ? Math.min(1, Math.max(c.r, c.g, c.b) / 255) : 0);
 
 interface Rects { x: number; y: number; w: number; h: number }
 const keyRect = (k: KeyDef): Rects => ({
   x: PAD + k.x * U + GAP / 2, y: PAD + k.y * U + GAP / 2, w: k.w * U - GAP, h: k.h * U - GAP,
 });
+/** The top face sits on the skirt, set in more at the bottom than at the top. */
+const faceRect = (r: Rects): Rects => ({ x: r.x + 5, y: r.y + 3, w: r.w - 10, h: r.h - 12 });
+
+/** Paints the lit keys into the small glow canvas, then copies it to the underglow canvas. */
+function paintGlow(gap: HTMLCanvasElement | null, under: HTMLCanvasElement | null, colorOf: (led: number) => RGB | undefined) {
+  const g = gap?.getContext('2d');
+  if (!g || !gap) return;
+  const s = GW / VW;
+  g.clearRect(0, 0, GW, GH);
+  for (const k of KEYS) {
+    const c = colorOf(k.led);
+    if (!lit(c)) continue;
+    const r = keyRect(k);
+    g.fillStyle = cssRgb(c);
+    g.fillRect(r.x * s, r.y * s, r.w * s, r.h * s);
+  }
+  const u = under?.getContext('2d');
+  if (u) { u.clearRect(0, 0, GW, GH); u.drawImage(gap, 0, 0); }
+}
 const BY_LED = new Map(KEYS.map((k) => [k.led, k]));
 /** The key under an SVG-space point (the gap between keys counts as the nearer key). */
 const keyAtPoint = (x: number, y: number): number | null =>
@@ -73,23 +105,20 @@ ROWS.forEach((row, ri) => row.forEach((k, i) => {
 const brushCursor = (hex: string) =>
   `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='22' height='22'><circle cx='11' cy='11' r='7.5' fill='${hex}' stroke='#fff' stroke-width='2'/><circle cx='11' cy='11' r='9.5' fill='none' stroke='#000' stroke-opacity='.55' stroke-width='1.2'/></svg>`)}") 11 11, crosshair`;
 
-type Part = 'cap' | 'text' | 'sub' | 'glow';
+type Part = 'cap' | 'face' | 'text' | 'sub';
 interface CapProps {
-  k: KeyDef; fill: string; inkColor: string;
+  k: KeyDef; look: Look;
   selected: boolean; focused: boolean; locked: boolean; legend?: string; mark: boolean;
   tabIndex?: number; role?: string; ariaLabel?: string; pressed?: boolean;
   register: (kind: Part, led: number, el: SVGElement | null) => void;
 }
 
-const KeyGlow = memo(function KeyGlow(p: { k: KeyDef; glow: string; glowOpacity: number; register: CapProps['register'] }) {
-  const r = keyRect(p.k);
-  return <rect ref={(el) => p.register('glow', p.k.led, el)} x={r.x + 3} y={r.y + 3} width={r.w - 6} height={r.h - 6} rx={8} fill={p.glow} opacity={p.glowOpacity} />;
-});
-
 const KeyCap = memo(function KeyCap(p: CapProps) {
   const { k } = p;
   const r = keyRect(k);
+  const fr = faceRect(r);
   const small = k.label.length > 3;
+  const inkColor = p.look.ink;
   return (
     <g
       data-led={k.led}
@@ -99,29 +128,32 @@ const KeyCap = memo(function KeyCap(p: CapProps) {
       aria-label={p.ariaLabel}
       aria-pressed={p.pressed}
     >
-      <rect ref={(el) => p.register('cap', k.led, el)} className="kb-cap" x={r.x} y={r.y} width={r.w} height={r.h} rx={9} fill={p.fill} />
-      <rect className="kb-shine" x={r.x + 3} y={r.y + 2} width={r.w - 6} height={r.h - 8} rx={7} fill="url(#kb-shine)" pointerEvents="none" />
-      <text ref={(el) => p.register('text', k.led, el)} x={r.x + 9} y={r.y + 22} fill={p.inkColor} className={`kb-label${small ? ' is-small' : ''}`} pointerEvents="none">
+      <rect ref={(el) => p.register('cap', k.led, el)} className="kb-cap" x={r.x} y={r.y} width={r.w} height={r.h} rx={9} fill={p.look.skirt} />
+      <rect ref={(el) => p.register('face', k.led, el)} className="kb-face" x={fr.x} y={fr.y} width={fr.w} height={fr.h} rx={6.5} fill={p.look.face} />
+      {p.locked && <rect x={fr.x} y={fr.y} width={fr.w} height={fr.h} rx={6.5} fill="url(#kb-hatch)" pointerEvents="none" />}
+      <text ref={(el) => p.register('text', k.led, el)} x={r.x + 11} y={r.y + 21} fill={inkColor} className={`kb-label${small ? ' is-small' : ''}`} pointerEvents="none">
         {k.label}
       </text>
       {p.legend ? (
-        <text ref={(el) => p.register('sub', k.led, el)} x={r.x + 9} y={r.y + r.h - 9} fill={p.inkColor} className="kb-legend" pointerEvents="none">
+        <text ref={(el) => p.register('sub', k.led, el)} x={r.x + 11} y={r.y + r.h - 16} fill={inkColor} className="kb-legend" pointerEvents="none">
           {p.legend.length > Math.floor(r.w / 7.2) ? p.legend.slice(0, Math.max(3, Math.floor(r.w / 7.2) - 1)) + '…' : p.legend}
         </text>
       ) : k.sub ? (
-        <text ref={(el) => p.register('sub', k.led, el)} x={r.x + 9} y={r.y + r.h - 10} fill={p.inkColor} className="kb-sub" pointerEvents="none">
+        <text ref={(el) => p.register('sub', k.led, el)} x={r.x + 11} y={r.y + r.h - 16} fill={inkColor} className="kb-sub" pointerEvents="none">
           {k.sub}
         </text>
       ) : null}
-      {p.mark && <circle cx={r.x + r.w - 9} cy={r.y + 9} r={3.5} className="kb-mark" pointerEvents="none" />}
-      {(p.selected || p.focused) && <rect className="kb-ring" x={r.x - 2.5} y={r.y - 2.5} width={r.w + 5} height={r.h + 5} rx={11} pointerEvents="none" />}
+      {p.mark && <circle cx={fr.x + fr.w - 7} cy={fr.y + 7} r={3.5} className="kb-mark" pointerEvents="none" />}
+      {(p.selected || p.focused) && <rect className="kb-ring" x={fr.x + 1.5} y={fr.y + 1.5} width={fr.w - 3} height={fr.h - 3} rx={5.5} pointerEvents="none" />}
     </g>
   );
 });
 
 export function Keyboard(p: KeyboardProps) {
   const svgRef = useRef<SVGSVGElement>(null);
-  const els = useRef({ cap: new Map<number, SVGElement>(), text: new Map<number, SVGElement>(), sub: new Map<number, SVGElement>(), glow: new Map<number, SVGElement>() });
+  const els = useRef({ cap: new Map<number, SVGElement>(), face: new Map<number, SVGElement>(), text: new Map<number, SVGElement>(), sub: new Map<number, SVGElement>() });
+  const gapRef = useRef<HTMLCanvasElement>(null);
+  const underRef = useRef<HTMLCanvasElement>(null);
   const register = useCallback((kind: Part, led: number, el: SVGElement | null) => {
     const m = els.current[kind];
     if (el) m.set(led, el); else m.delete(led);
@@ -146,24 +178,27 @@ export function Keyboard(p: KeyboardProps) {
     const draw = (t: number) => {
       const f = animRef.current?.(t);
       if (!f) return;
-      const { cap, glow, text, sub } = els.current;
+      const { cap, face, text, sub } = els.current;
       for (const k of KEYS) {
-        const c = f.get(k.led);
-        const fill = capFill(c);
-        cap.get(k.led)?.setAttribute('fill', cssRgb(fill));
-        const g = glow.get(k.led);
-        g?.setAttribute('fill', c ? cssRgb(c) : 'transparent');
-        g?.setAttribute('opacity', String(glowAlpha(c) * 0.9));
-        const i = ink(fill);
-        text.get(k.led)?.setAttribute('fill', i);
-        sub.get(k.led)?.setAttribute('fill', i);
+        const l = look(f.get(k.led));
+        cap.get(k.led)?.setAttribute('fill', l.skirt);
+        face.get(k.led)?.setAttribute('fill', l.face);
+        text.get(k.led)?.setAttribute('fill', l.ink);
+        sub.get(k.led)?.setAttribute('fill', l.ink);
       }
+      paintGlow(gapRef.current, underRef.current, (led) => f.get(led));
     };
     if (p.paused) { draw(lastT.current || performance.now()); return; }
     const tick = (t: number) => { lastT.current = t; draw(t); raf = requestAnimationFrame(tick); };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, [animated, p.paused]);
+
+  // Static colors: repaint the glow when they change.
+  useEffect(() => {
+    if (animated) return;
+    paintGlow(gapRef.current, underRef.current, (led) => p.colors?.get(led));
+  }, [animated, p.colors]);
 
   const toSvg = (e: { clientX: number; clientY: number }) => {
     const svg = svgRef.current!;
@@ -300,13 +335,44 @@ export function Keyboard(p: KeyboardProps) {
   // The tab stop follows the focused key on the Keys page, then the first selected key.
   const tabStop = p.focus ?? (BY_LED.has(active) ? active : p.selection?.[0] ?? KEYS[0].led);
   const pressable = tool === 'select' || tool === 'focus';
-  const hoverRect = hover !== null && BY_LED.has(hover) ? keyRect(BY_LED.get(hover)!) : null;
+  const hoverRect = hover !== null && BY_LED.has(hover) ? faceRect(keyRect(BY_LED.get(hover)!)) : null;
   const focusRect = kbFocus !== null && BY_LED.has(kbFocus) ? keyRect(BY_LED.get(kbFocus)!) : null;
   const cursor = tool === 'brush' && p.brushColor ? brushCursor(p.brushColor) : undefined;
 
   return (
     <div className={`keyboard tool-${tool}`}>
+      <div className="kb-art">
+      <canvas
+        ref={underRef}
+        className="kb-under"
+        width={GW}
+        height={GH}
+        aria-hidden
+        style={{ transform: `translateY(${cqw(34)})`, filter: `blur(${cqw(30)})` }}
+      />
+      <svg className="kb-body" viewBox={`0 0 ${VW} ${VH}`} aria-hidden>
+        <defs>
+          <linearGradient id="kb-case" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#3a3d44" />
+            <stop offset="1" stopColor="#25272c" />
+          </linearGradient>
+        </defs>
+        <rect x={6} y={6} width={VW - 12} height={VH - 12} rx={20} fill="url(#kb-case)" className="kb-case" />
+        <rect x={PLATE.x} y={PLATE.y} width={PLATE.w} height={PLATE.h} rx={PLATE.r} className="kb-plate" />
+      </svg>
+      <canvas
+        ref={gapRef}
+        className="kb-gap"
+        width={GW}
+        height={GH}
+        aria-hidden
+        style={{
+          filter: `blur(${cqw(6)})`,
+          clipPath: `inset(${pct(PLATE.y, VH)} ${pct(VW - PLATE.x - PLATE.w, VW)} ${pct(VH - PLATE.y - PLATE.h, VH)} ${pct(PLATE.x, VW)} round ${cqw(PLATE.r)})`,
+        }}
+      />
       <svg
+        className="kb-keys"
         ref={svgRef}
         viewBox={`0 0 ${VW} ${VH}`}
         role={interactive ? 'group' : 'img'}
@@ -323,37 +389,20 @@ export function Keyboard(p: KeyboardProps) {
         onBlur={() => setKbFocus(null)}
       >
         <defs>
-          <linearGradient id="kb-shine" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#fff" stopOpacity="0.16" />
-            <stop offset="0.45" stopColor="#fff" stopOpacity="0.03" />
-            <stop offset="1" stopColor="#000" stopOpacity="0.18" />
-          </linearGradient>
-          <filter id="kb-glow" x="-20%" y="-20%" width="140%" height="140%">
-            <feGaussianBlur stdDeviation="7" />
-          </filter>
           <pattern id="kb-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
             <rect width="8" height="8" fill="rgb(0 0 0 / 0.35)" />
             <line x1="0" y1="0" x2="0" y2="8" stroke="rgb(255 255 255 / 0.55)" strokeWidth="3" />
           </pattern>
         </defs>
-        <rect className="kb-case" x={4} y={4} width={VW - 8} height={VH - 8} rx={22} />
-        <g filter="url(#kb-glow)" className="kb-glow-layer">
-          {KEYS.map((k) => {
-            const c = animated ? undefined : p.colors?.get(k.led);
-            return <KeyGlow key={k.led} k={k} glow={c ? cssRgb(c) : 'transparent'} glowOpacity={glowAlpha(c) * 0.9} register={register} />;
-          })}
-        </g>
         {KEYS.map((k) => {
           const c = animated ? undefined : p.colors?.get(k.led);
-          const fill = capFill(c);
           const legend = p.legends?.get(k.led);
           const selected = sel.has(k.led);
           return (
             <KeyCap
               key={k.led}
               k={k}
-              fill={cssRgb(fill)}
-              inkColor={ink(fill)}
+              look={look(c)}
               selected={selected}
               focused={p.focus === k.led}
               locked={!!p.locked?.has(k.led)}
@@ -369,9 +418,9 @@ export function Keyboard(p: KeyboardProps) {
         })}
         {hoverRect && (tool === 'brush' || tool === 'erase' || tool === 'picker') && !p.locked?.has(hover!) && (
           <g className={`kb-hover kb-hover-${tool}`} pointerEvents="none">
-            {tool === 'brush' && p.brushColor && <rect x={hoverRect.x + 4} y={hoverRect.y + 4} width={hoverRect.w - 8} height={hoverRect.h - 8} rx={7} fill={p.brushColor} opacity={0.62} />}
-            {tool === 'erase' && <rect x={hoverRect.x + 4} y={hoverRect.y + 4} width={hoverRect.w - 8} height={hoverRect.h - 8} rx={7} fill="url(#kb-hatch)" />}
-            <rect className="kb-hover-ring" x={hoverRect.x - 1.5} y={hoverRect.y - 1.5} width={hoverRect.w + 3} height={hoverRect.h + 3} rx={10} />
+            {tool === 'brush' && p.brushColor && <rect x={hoverRect.x} y={hoverRect.y} width={hoverRect.w} height={hoverRect.h} rx={6.5} fill={p.brushColor} opacity={0.6} />}
+            {tool === 'erase' && <rect x={hoverRect.x} y={hoverRect.y} width={hoverRect.w} height={hoverRect.h} rx={6.5} fill="url(#kb-hatch)" />}
+            <rect className="kb-hover-ring" x={hoverRect.x} y={hoverRect.y} width={hoverRect.w} height={hoverRect.h} rx={6.5} />
           </g>
         )}
         {focusRect && <rect className="kb-focus-ring" x={focusRect.x - 4} y={focusRect.y - 4} width={focusRect.w + 8} height={focusRect.h + 8} rx={12} pointerEvents="none" />}
@@ -383,9 +432,7 @@ export function Keyboard(p: KeyboardProps) {
           />
         )}
       </svg>
-      <p className="kb-scale" aria-hidden>
-        1u = {UNIT_MM} mm · {(BOARD_W * UNIT_MM).toFixed(0)} × {(BOARD_H * UNIT_MM).toFixed(0)} mm key area
-      </p>
+      </div>
     </div>
   );
 }

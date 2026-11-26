@@ -18,7 +18,7 @@ export function Button(p: {
       title={p.title}
       aria-pressed={p.pressed}
       whileTap={p.disabled ? undefined : { scale: 0.97 }}
-      transition={{ type: 'spring', stiffness: 600, damping: 30 }}
+      transition={{ type: 'spring', bounce: 0.15, visualDuration: 0.12 }}
     >
       {p.icon}
       {p.children}
@@ -117,7 +117,7 @@ export function Toggle(p: { label: ReactNode; checked: boolean; onChange: (v: bo
         className={`switch${p.checked ? ' is-on' : ''}`}
         onClick={() => p.onChange(!p.checked)}
       >
-        <motion.span className="switch-knob" initial={false} animate={{ x: p.checked ? 16 : 0 }} transition={{ type: 'spring', stiffness: 700, damping: 35 }} />
+        <motion.span className="switch-knob" initial={false} animate={{ x: p.checked ? 16 : 0 }} transition={{ type: 'spring', bounce: 0.15, visualDuration: 0.18 }} />
       </button>
     </div>
   );

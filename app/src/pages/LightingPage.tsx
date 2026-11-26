@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
-import { motion } from 'motion/react';
+import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { Keyboard } from '../components/Keyboard.tsx';
 import { ColorPicker } from '../components/ColorPicker.tsx';
-import { Button, DirtyDot, PageHead, Panel, Segmented, Slider, TextInput, Toggle } from '../components/ui.tsx';
+import { Knob } from '../components/Knob.tsx';
+import { Button, DirtyDot, PageHead, Panel, TextInput, Toggle } from '../components/ui.tsx';
 import { Icon } from '../components/icons.tsx';
 import { applyLighting } from '../lib/actions.ts';
 import { hexToRgb, rgbToHex } from '../lib/color.ts';
 import { useDevice } from '../lib/device.ts';
 import { Cap, ONBOARD, defaultDirection, directionsFor, hits, renderOnboard } from '../lib/effects.ts';
-import { editDoc, editLib, isDirty, uid, useStore } from '../lib/store.ts';
+import { editDoc, editLib, endGroup, isDirty, uid, useStore } from '../lib/store.ts';
 import type { LightingSettings } from '../protocol/packets.ts';
 
 const SWATCHES = ['#ff2b2b', '#ff7a00', '#ffd000', '#22d45f', '#00c8ff', '#2457ff', '#c13bff', '#ffffff'];
@@ -42,6 +43,23 @@ export function LightingPage() {
   const dirOptions = directionsFor(caps);
   const presets = lib.presets.filter((p) => p.kind === 'lighting');
 
+  const pick = (mode: number) => {
+    const e = ONBOARD.find((x) => x.mode === mode);
+    if (e) change({ mode: e.mode, direction: defaultDirection(e.caps) });
+  };
+  const onListKey = (ev: ReactKeyboardEvent<HTMLDivElement>) => {
+    const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[ev.key];
+    const i = ONBOARD.findIndex((e) => e.mode === s.mode);
+    let to = -1;
+    if (step) to = (i + step + ONBOARD.length) % ONBOARD.length;
+    else if (ev.key === 'Home') to = 0;
+    else if (ev.key === 'End') to = ONBOARD.length - 1;
+    if (to < 0) return;
+    ev.preventDefault();
+    pick(ONBOARD[to].mode);
+    (ev.currentTarget.querySelector(`[data-mode="${ONBOARD[to].mode}"]`) as HTMLButtonElement | null)?.focus();
+  };
+
   return (
     <div className="layout-2">
       <div className="col-main">
@@ -66,20 +84,21 @@ export function LightingPage() {
         </div>
 
         <Panel title="Effect">
-          <div className="effect-grid" role="radiogroup" aria-label="Effect">
+          {/* Drawn as the keyboard's little screen: one Tab stop, arrows move through the list and choose. */}
+          <div className="lcd-list" role="radiogroup" aria-label="Effect" onKeyDown={onListKey}>
             {ONBOARD.map((e) => (
               <button
                 key={e.mode}
                 type="button"
                 role="radio"
                 aria-checked={e.mode === s.mode}
-                className={`effect-card${e.mode === s.mode ? ' is-on' : ''}`}
-                onClick={() => change({ mode: e.mode, direction: defaultDirection(e.caps) })}
+                tabIndex={e.mode === s.mode ? 0 : -1}
+                data-mode={e.mode}
+                className={`lcd-row${e.mode === s.mode ? ' is-on' : ''}`}
+                onClick={() => pick(e.mode)}
               >
-                {e.mode === s.mode && <motion.span layoutId="effect-on" className="effect-on" transition={{ type: 'spring', stiffness: 500, damping: 40 }} />}
-                <span className="effect-swatch" data-mode={e.mode} />
-                <span className="effect-name">{e.name}</span>
-                {e.reactive && <span className="effect-tag">keys</span>}
+                <span>{e.name}</span>
+                {e.reactive && <small>reacts to keys</small>}
               </button>
             ))}
           </div>
@@ -88,15 +107,29 @@ export function LightingPage() {
 
       <aside className="col-side">
         <Panel title="Controls">
-          <Slider label="Brightness" value={s.brightness} min={0} max={5} onChange={(v) => change({ brightness: v }, 'light-bright')} disabled={!(caps & Cap.Bright)} />
-          <Slider label="Speed" value={s.speed} min={0} max={5} onChange={(v) => change({ speed: v }, 'light-speed')} disabled={!(caps & Cap.Speed)} />
+          <div className="knobs">
+            <Knob label="Brightness" value={s.brightness} onChange={(v) => change({ brightness: v }, 'light-bright')} onCommit={endGroup} disabled={!(caps & Cap.Bright)} />
+            <Knob label="Speed" value={s.speed} onChange={(v) => change({ speed: v }, 'light-speed')} onCommit={endGroup} disabled={!(caps & Cap.Speed)} />
+          </div>
           {dirOptions.length > 0 && (
-            <Segmented
-              label="Direction"
-              value={s.direction}
-              onChange={(v) => change({ direction: v })}
-              options={dirOptions.map((d) => ({ value: d.value, label: <span title={d.label}>{d.arrow}</span>, title: d.label }))}
-            />
+            <div className="field">
+              <span className="field-label" id="dir-label">Direction</span>
+              <div className="keyrow" role="group" aria-labelledby="dir-label">
+                {dirOptions.map((d) => (
+                  <button
+                    key={d.value}
+                    type="button"
+                    className={`keycap${s.direction === d.value ? ' is-on' : ''}`}
+                    aria-pressed={s.direction === d.value}
+                    aria-label={d.label}
+                    title={d.label}
+                    onClick={() => change({ direction: d.value })}
+                  >
+                    {d.arrow}
+                  </button>
+                ))}
+              </div>
+            </div>
           )}
           {dirOptions.length > 0 && <p className="hint">The arrows send the same values as the maker's app; Scrolling only runs up or down.</p>}
           <Toggle
@@ -124,6 +157,8 @@ export function LightingPage() {
                 className={`swatch${rgbToHex(s.color) === c ? ' is-on' : ''}`}
                 style={{ background: c }}
                 title={c}
+                aria-label={`Colour ${c}`}
+                aria-pressed={rgbToHex(s.color) === c}
                 onClick={() => change({ color: hexToRgb(c)!, rainbow: false })}
               />
             ))}
