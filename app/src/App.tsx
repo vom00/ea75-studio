@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { device, useDevice } from './lib/device.ts';
 import type { ConnState } from './lib/device.ts';
 import { editUi, exportAll, importAll, redo, undo, useStore } from './lib/store.ts';
@@ -40,6 +40,7 @@ const typing = (t: EventTarget | null) => {
 };
 
 export function App() {
+  const calm = useReducedMotion(); // reduced motion: fades only, no movement or size change
   const tab = useStore((s) => s.ui.tab);
   const Page = PAGES[tab] ?? LightingPage;
 
@@ -74,7 +75,7 @@ export function App() {
           <motion.div
             key={tab}
             className="page"
-            initial={{ opacity: 0, y: 8 }}
+            initial={{ opacity: 0, y: calm ? 0 : 8 }}
             animate={{ opacity: 1, y: 0, transition: { duration: 0.24, ease: [0.16, 1, 0.3, 1] } }}
             exit={{ opacity: 0, transition: { duration: 0.17, ease: [0.16, 1, 0.3, 1] } }}
           >
@@ -92,7 +93,7 @@ function connLabel(c: ConnState): { text: string; tone: 'ok' | 'warn' | 'err' | 
     case 'unsupported': return { text: 'WebHID not available', tone: 'err', icon: 'warn' };
     case 'disconnected': return { text: 'Not connected', tone: 'muted', icon: 'usb' };
     case 'connecting': return { text: 'Connecting…', tone: 'accent', icon: 'usb' };
-    case 'connected': return c.demo ? { text: 'Demo keyboard', tone: 'accent', icon: 'keyboard' } : { text: `${c.product} · USB`, tone: 'ok', icon: 'usb' };
+    case 'connected': return c.demo ? { text: 'Demo keyboard', tone: 'accent', icon: 'keyboard' } : { text: `${c.product} on USB`, tone: 'ok', icon: 'usb' };
     case 'wireless': return { text: '2.4G receiver only', tone: 'warn', icon: 'wireless' };
     case 'error': return { text: 'Connection problem', tone: 'err', icon: 'warn' };
   }
@@ -167,7 +168,7 @@ function TopBar() {
         {dev.busy && (
           <motion.div className="busy" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
             <motion.div className="busy-bar" animate={{ scaleX: dev.progress ?? 0.3 }} transition={{ ease: 'linear', duration: 0.12 }} />
-            <span className="busy-label">{dev.busy}{dev.progress !== null ? ` · ${Math.round(dev.progress * 100)}%` : ''}</span>
+            <span className="busy-label">{dev.busy}{dev.progress !== null ? `, ${Math.round(dev.progress * 100)}%` : ''}</span>
           </motion.div>
         )}
       </AnimatePresence>
@@ -265,6 +266,7 @@ function ConnBanner() {
 }
 
 function Toasts() {
+  const calm = useReducedMotion(); // reduced motion: fades only, no movement or size change
   const { log } = useDevice();
   const [shown, setShown] = useState<number | null>(null);
   const last = log[log.length - 1];
@@ -281,9 +283,9 @@ function Toasts() {
           <motion.div
             key={last.t}
             className={`toast toast-${last.level}`}
-            initial={{ opacity: 0, y: 12, scale: 0.98 }}
+            initial={calm ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 8 }}
+            exit={calm ? { opacity: 0 } : { opacity: 0, y: 8 }}
           >
             <Icon name={last.level === 'ok' ? 'check' : last.level === 'error' ? 'warn' : 'info'} />
             <span>{last.text}</span>

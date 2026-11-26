@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Button, DirtyDot, Empty, IconButton, PageHead, Panel, Segmented, TextInput } from '../components/ui.tsx';
 import { Icon } from '../components/icons.tsx';
 import { applyMacros } from '../lib/actions.ts';
@@ -24,6 +24,7 @@ const KEY_OPTIONS = HID_KEYS.map((k) => ({ value: k.code, label: k.name }));
 const stepLabel = (s: MacroStep) => (s.event.startsWith('mouse') ? MOUSE_BUTTONS.find((b) => b.value === s.code)?.label ?? `Button ${s.code}` : keyName(s.code));
 
 export function MacrosPage() {
+  const calm = useReducedMotion(); // reduced motion: fades only, no movement or size change
   const macros = useStore((s) => s.doc.macros);
   const lib = useStore((s) => s.lib);
   const { conn } = useDevice();
@@ -136,9 +137,9 @@ export function MacrosPage() {
                 <motion.div
                   ref={pad}
                   className="rec-pad"
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: 'auto' }}
-                  exit={{ opacity: 0, height: 0 }}
+                  initial={calm ? { opacity: 0 } : { opacity: 0, height: 0 }}
+                  animate={calm ? { opacity: 1 } : { opacity: 1, height: 'auto' }}
+                  exit={calm ? { opacity: 0 } : { opacity: 0, height: 0 }}
                   onMouseDown={(e) => { e.preventDefault(); const c = mouseCode(e.button); if (c) record('mouseDown', c); }}
                   onMouseUp={(e) => { const c = mouseCode(e.button); if (c) record('mouseUp', c); }}
                   onContextMenu={(e) => e.preventDefault()}
@@ -213,7 +214,7 @@ export function MacrosPage() {
             <motion.span className="budget-fill" animate={{ width: `${Math.min(100, (used / MACRO.BUDGET) * 100)}%` }} />
           </div>
           <p className={`hint${over ? ' err' : ''}`}>
-            {used} of {MACRO.BUDGET} bytes · {macros.length} of {MACRO.MAX} macros{over ? '. Too long to fit: remove some steps.' : ''}
+            {used} of {MACRO.BUDGET} bytes and {macros.length} of {MACRO.MAX} macros used{over ? '. Too long to fit: remove some steps.' : ''}
           </p>
           {m && (
             <p className="hint">

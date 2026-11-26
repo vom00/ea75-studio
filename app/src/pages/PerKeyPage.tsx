@@ -120,7 +120,7 @@ export function PerKeyPage() {
             ))}
           </div>
           <span className="toolbar-color" style={{ background: ui.color }} title={`Current color ${ui.color}`} />
-          <span className="toolbar-info">{ui.selection.length ? `${ui.selection.length} selected` : 'Nothing selected'} · {keyCount}/80 keys colored</span>
+          <span className="toolbar-info">{ui.selection.length ? `${ui.selection.length} selected` : 'Nothing selected'}. {keyCount} of 80 keys colored</span>
           <Toggle label="Preview on keyboard" checked={stream.on} onChange={stream.set} disabled={!connected} />
         </div>
 

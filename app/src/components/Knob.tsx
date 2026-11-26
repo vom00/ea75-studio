@@ -2,6 +2,7 @@
 // detent tick per step and the value in the middle. It is a slider for assistive tech: arrows step it, Home and End
 // go to the ends, Page Up and Page Down step too, and dragging round the knob turns it.
 import { useRef } from 'react';
+import { Roll } from './Roll.tsx';
 import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from 'react';
 
 const SIZE = 112;
@@ -77,8 +78,8 @@ export function Knob(p: {
           })}
           <circle cx={C} cy={C} r={30} className="knob-cap" />
           <circle cx={dot.x} cy={dot.y} r={3} className="knob-dot" />
-          <text x={C} y={C + 8} textAnchor="middle" className="knob-value">{p.value}</text>
         </svg>
+        <span className="knob-value" aria-hidden><Roll value={p.value} /></span>
       </div>
       <span className="knob-label">{p.label}</span>
     </div>

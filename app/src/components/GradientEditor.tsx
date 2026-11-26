@@ -97,7 +97,7 @@ export function GradientEditor(p: { color: string; targets: readonly number[]; o
           { value: 'r', label: '◎', title: 'From the center' },
         ]}
       />
-      <p className="hint">{sorted.length} stops · applies to {p.targets.length} key{p.targets.length === 1 ? '' : 's'} {p.targets.length === 80 ? '(nothing selected: all keys)' : ''}</p>
+      <p className="hint">{sorted.length} stops, applied to {p.targets.length} key{p.targets.length === 1 ? '' : 's'} {p.targets.length === 80 ? '(nothing selected: all keys)' : ''}</p>
       <Button tone="primary" onClick={() => p.onApply(gradientColors(stops, p.targets, dir, reverse))} disabled={!p.targets.length}>
         Apply gradient
       </Button>

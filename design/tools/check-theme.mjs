@@ -23,8 +23,8 @@ const r = {};
 const kb = p.locator('svg[aria-label="Per-key color editor"]');
 const panel = p.locator('section.theme-panel');
 const info = () => p.locator('.toolbar-info').textContent();
-const keyColours = () => kb.locator('[data-led]').evaluateAll((els) => els.map((e) => (e.getAttribute('aria-label') ?? '').split(', ').find((x) => /^#[0-9a-f]{6}$/.test(x)) ?? 'off'));
-const summary = async () => { const c = await keyColours(); return { lit: c.filter((x) => x !== 'off').length, distinct: new Set(c.filter((x) => x !== 'off')).size }; };
+const keyColors = () => kb.locator('[data-led]').evaluateAll((els) => els.map((e) => (e.getAttribute('aria-label') ?? '').split(', ').find((x) => /^#[0-9a-f]{6}$/.test(x)) ?? 'off'));
+const summary = async () => { const c = await keyColors(); return { lit: c.filter((x) => x !== 'off').length, distinct: new Set(c.filter((x) => x !== 'off')).size }; };
 const panelTop = async () => Math.round((await panel.boundingBox()).y);
 
 r.before = { info: await info(), ...(await summary()) };
@@ -35,10 +35,10 @@ r.previewRed = { info: await info(), ...(await summary()), stageNote: await p.lo
 await panel.screenshot({ path: `${out}/theme-panel-red.png` });
 await p.screenshot({ path: `${out}/perkey-theme-preview-1440.png`, fullPage: false });
 
-const before = await keyColours();
+const before = await keyColors();
 await panel.getByRole('button', { name: 'Shuffle' }).click();
 await p.waitForTimeout(100);
-const after = await keyColours();
+const after = await keyColors();
 r.shuffleChanged = before.filter((c, i) => c !== after[i]).length;
 
 for (const name of ['Row gradient', 'Column gradient', 'Zones', 'Mixed']) {
@@ -55,8 +55,8 @@ await p.keyboard.press('Control+z');
 await p.waitForTimeout(150);
 r.afterUndo = { info: await info() };
 
-// Custom theme from the picker's colour.
-await panel.getByPlaceholder("Name a theme built on the picker's colour").fill('Teal test');
+// Custom theme from the picker's color.
+await panel.getByPlaceholder("Name a theme built on the picker's color").fill('Teal test');
 await panel.getByRole('button', { name: 'Save theme' }).click();
 await p.waitForTimeout(150);
 r.custom = { pressed: await panel.getByRole('button', { name: 'Teal test', exact: true }).getAttribute('aria-pressed'), saved: await p.evaluate(() => JSON.parse(localStorage.getItem('ea75.themes.v1') ?? '{}').custom?.length) };
@@ -80,7 +80,7 @@ await p.waitForTimeout(800);
 await nav('Per-key colors');
 await p.waitForTimeout(400);
 r.matchSourceKept = await panel.getByRole('radio', { name: 'Match screen' }).getAttribute('aria-checked');
-await panel.getByRole('button', { name: 'Take colours from the screen' }).click();
+await panel.getByRole('button', { name: 'Take colors from the screen' }).click();
 await p.waitForTimeout(200);
 r.matched = { swatches: await panel.locator('.match-swatches .swatch:not(.swatch-add)').count(), ...(await summary()) };
 await panel.locator('.match-swatches .swatch').first().click();
@@ -107,7 +107,10 @@ const axe = await p.evaluate(async () => {
   return res.violations.map((v) => ({ id: v.id, impact: v.impact, n: v.nodes.length, first: v.nodes[0]?.target?.join(' ') }));
 });
 r.axe = axe;
-await panel.getByRole('radio', { name: 'Shades of a colour' }).click();
+await panel.getByRole('radio', { name: 'Shades of a color' }).click();
+// Contrast is only meaningful once the switch has finished animating (Motion springs run on rAF, so a fixed wait too).
+await p.waitForTimeout(400);
+await p.waitForFunction(() => document.getAnimations().every((x) => x.playState !== 'running' || x.effect?.getTiming().iterations === Infinity), null, { timeout: 5000 }).catch(() => {});
 await p.addScriptTag({ path: AXE });
 r.axeThemeSource = await p.evaluate(async () => (await window.axe.run(document, { resultTypes: ['violations'] })).violations.map((v) => ({ id: v.id, impact: v.impact, n: v.nodes.length, first: v.nodes[0]?.target?.join(' ') })));
 r.errors = errors;

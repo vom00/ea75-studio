@@ -120,7 +120,7 @@ export function KeysPage() {
       </div>
 
       <aside className="col-side">
-        <Panel title={key ? `${key.label}${key.sub ? ` ${key.sub}` : ''} · ${layer === 'top' ? 'main layer' : 'Fn layer'}` : 'Key'}>
+        <Panel title={key ? `${key.label}${key.sub ? ` ${key.sub}` : ''} on the ${layer === 'top' ? 'main' : 'Fn'} layer` : 'Key'}>
           {!key && <Empty>Click a key on the keyboard.</Empty>}
           {key && LOCKED.has(key.led) && <p className="hint">This key can't be changed here, so you can't lock yourself out of the Fn layer.</p>}
           {key && !LOCKED.has(key.led) && (

@@ -307,7 +307,7 @@ input[type='range']:disabled::-webkit-slider-thumb { background: var(--muted); }
   min-width: 36px; height: 28px; padding: 0 10px;
   border: 0; border-radius: 6px; background: none; color: var(--text-2); font-size: 13px; white-space: nowrap;
 }
-.segmented button:hover:not(:disabled) { color: var(--text); }
+.segmented button:hover:not(:disabled):not(.is-on) { color: var(--text); }
 /* Never squeeze a label under its text: the group scrolls instead. */
 .segmented button { flex: none; }
 .segmented button.is-on { color: var(--key-ink); font-weight: 600; }
@@ -553,7 +553,7 @@ input[type='range']:disabled::-webkit-slider-thumb { background: var(--muted); }
   padding: 4px 6px; border-radius: 8px; border: 1px solid transparent;
 }
 .step:not(.step-head):hover { background: var(--panel); border-color: var(--line); }
-.step-head { font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.step-head { font-size: 13px; font-weight: 600; color: var(--text-2); }
 .step > .mono { color: var(--muted); font-size: 12px; text-align: right; }
 .step .select, .step .input { height: 30px; }
 .step-keyUp, .step-mouseUp { opacity: 0.82; }
@@ -638,7 +638,7 @@ input[type='range']:disabled::-webkit-slider-thumb { background: var(--muted); }
 /* ------------------------------------------------------------------ knobs and key rows (Effects controls) */
 .knobs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .knob { display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--text-2); }
-.knob-dial { width: 112px; height: 112px; border-radius: 50%; touch-action: none; cursor: grab; }
+.knob-dial { position: relative; width: 112px; height: 112px; border-radius: 50%; touch-action: none; cursor: grab; }
 .knob-dial:active { cursor: grabbing; }
 .knob-dial svg { display: block; width: 100%; height: 100%; }
 .knob-track { fill: none; stroke: #3a3e46; stroke-width: 6; stroke-linecap: round; }
@@ -647,7 +647,7 @@ input[type='range']:disabled::-webkit-slider-thumb { background: var(--muted); }
 .knob-tick.is-on { stroke: var(--accent); }
 .knob-cap { fill: var(--raise); stroke: #1a1c20; stroke-width: 2; }
 .knob-dot { fill: var(--accent); }
-.knob-value { font: 600 22px var(--mono); fill: var(--text); }
+.knob-value { position: absolute; inset: 0; display: grid; place-items: center; font: 600 22px var(--mono); color: var(--text); pointer-events: none; }
 .knob-label { font-size: 13.5px; }
 .knob.is-disabled { opacity: 0.4; }
 .knob.is-disabled .knob-dial { cursor: not-allowed; }
@@ -660,3 +660,10 @@ input[type='range']:disabled::-webkit-slider-thumb { background: var(--muted); }
 .keycap:hover { color: var(--text); background: #383b43; }
 .keycap.is-on { background: var(--key); color: var(--key-ink); box-shadow: inset 0 -2px 0 var(--key-skirt); }
 
+/* ------------------------------------------------------------------ rolling numbers (Roll.tsx) */
+.roll { display: inline-flex; vertical-align: top; font-variant-numeric: tabular-nums; }
+.roll-row { display: inline-flex; user-select: none; }
+.roll-digit { display: inline-block; height: 1lh; overflow: hidden; }
+.roll-strip { display: flex; flex-direction: column; transition: transform 0.18s var(--ease); }
+.roll-strip > span, .roll-char { display: block; height: 1lh; white-space: pre; }
+@media (prefers-reduced-motion: reduce) { .roll-strip { transition: none; } }

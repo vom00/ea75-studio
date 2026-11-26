@@ -11,7 +11,7 @@ import { useStream } from '../lib/useStream.ts';
 
 const BANDS = 16;
 const SCHEMES: { value: MusicConfig['scheme']; label: string }[] = [
-  { value: 'gyr', label: 'Green · yellow · red' },
+  { value: 'gyr', label: 'Green, yellow, red' },
   { value: 'rainbow', label: 'Rainbow' },
   { value: 'reverseRainbow', label: 'Reverse rainbow' },
   { value: 'gradient', label: 'Gradient' },
@@ -112,7 +112,7 @@ export function MusicPage() {
                   />
                 </label>
               ))}
-              <span className="hint">low → high</span>
+              <span className="hint">low to high</span>
             </div>
           )}
           <Slider label="Sensitivity" value={cfg.sensitivity} min={0.25} max={4} step={0.05} format={(v) => `${v.toFixed(2)}×`} onChange={(v) => set({ sensitivity: v }, 'mu-sens')} />

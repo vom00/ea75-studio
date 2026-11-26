@@ -157,7 +157,7 @@ export function LightingPage() {
                 className={`swatch${rgbToHex(s.color) === c ? ' is-on' : ''}`}
                 style={{ background: c }}
                 title={c}
-                aria-label={`Colour ${c}`}
+                aria-label={`Color ${c}`}
                 aria-pressed={rgbToHex(s.color) === c}
                 onClick={() => change({ color: hexToRgb(c)!, rainbow: false })}
               />

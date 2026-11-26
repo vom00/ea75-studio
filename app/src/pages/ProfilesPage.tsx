@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Button, Empty, PageHead, Panel, TextInput } from '../components/ui.tsx';
 import { Icon } from '../components/icons.tsx';
 import { applyProfile } from '../lib/actions.ts';
@@ -16,10 +16,11 @@ const summary = (p: Profile) => {
     `${Object.keys(d.keymap.top).length + Object.keys(d.keymap.fn).length} remaps`,
     `${d.macros.length} macros`,
   ];
-  return parts.join(' · ');
+  return parts.join(', ');
 };
 
 export function ProfilesPage() {
+  const calm = useReducedMotion(); // reduced motion: fades only, no movement or size change
   const profiles = useStore((s) => s.lib.profiles);
   const { conn, busy } = useDevice();
   const connected = conn.kind === 'connected';
@@ -88,7 +89,7 @@ export function ProfilesPage() {
       <div className="profile-grid">
         <AnimatePresence initial={false}>
           {profiles.map((p) => (
-            <motion.article key={p.id} className="profile" layout initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.98 }}>
+            <motion.article key={p.id} className="profile" layout initial={calm ? { opacity: 0 } : { opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} exit={calm ? { opacity: 0 } : { opacity: 0, scale: 0.98 }}>
               <header>
                 {renaming === p.id ? (
                   <input

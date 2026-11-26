@@ -1,4 +1,4 @@
-// Theme and Match screen, on the Per-key page: lay a family of close shades, or the colours of the animation in the
+// Theme and Match screen, on the Per-key page: lay a family of close shades, or the colors of the animation in the
 // Screen editor, over the keys so that no two touching keys match. This only edits the drawing; sending stays with
 // the page's Send button and its one-time ask.
 import { useEffect, useMemo, useState } from 'react';
@@ -20,7 +20,7 @@ let remembered: Settings = { source: 'theme', themeId: 'blue', variety: 60, floo
 let rememberedMatch: Match | null = null;
 
 const SHADES = 12;
-/** Fewest colours that can cover the board with no two touching keys alike. */
+/** Fewest colors that can cover the board with no two touching keys alike. */
 const MIN_COLORS = 4;
 const MAX_MATCH = 20;
 
@@ -30,10 +30,10 @@ const strip = (shades: readonly string[]) => {
 };
 
 export function ThemePanel(p: {
-  /** The per-key colours as they stand (not the preview). */
+  /** The per-key colors as they stand (not the preview). */
   current: Readonly<Record<string, string>>;
   selection: readonly number[];
-  /** The picker's colour: new custom themes start from it, and it edits the chosen matched colour. */
+  /** The picker's color: new custom themes start from it, and it edits the chosen matched color. */
   brush: string;
   onBrush: (hex: string) => void;
   onPreview: (colors: Record<string, string> | null) => void;
@@ -95,7 +95,7 @@ export function ThemePanel(p: {
   useEffect(() => { onPreview(active && result ? result.colors : null); }, [active, result, onPreview]);
   useEffect(() => () => onPreview(null), [onPreview]);
 
-  // While a matched colour is chosen, the picker edits it.
+  // While a matched color is chosen, the picker edits it.
   useEffect(() => {
     if (editing === null || !match || match.colors[editing] === undefined || match.colors[editing] === p.brush) return;
     const colors = match.colors.slice();
@@ -161,15 +161,15 @@ export function ThemePanel(p: {
         <h2 id="theme-title">Theme</h2>
         <div className="panel-actions">
           <Segmented
-            name="Colours from"
+            name="Colors from"
             value={s.source}
-            options={[{ value: 'theme', label: 'Shades of a colour' }, { value: 'match', label: 'Match screen' }]}
+            options={[{ value: 'theme', label: 'Shades of a color' }, { value: 'match', label: 'Match screen' }]}
             onChange={(v) => set({ source: v })}
           />
         </div>
       </header>
       <p className="hint">
-        Single Off takes one colour only, so a theme goes out as per-key colours: every key keeps its own shade and stays lit when pressed.
+        Single Off takes one color only, so a theme goes out as per-key colors: every key keeps its own shade and stays lit when pressed.
       </p>
 
       {s.source === 'theme' ? (
@@ -193,18 +193,18 @@ export function ThemePanel(p: {
             })}
           </div>
           <div className="inline-form">
-            <TextInput value={name} onChange={setName} placeholder="Name a theme built on the picker's colour" maxLength={24} onEnter={saveCustom} />
+            <TextInput value={name} onChange={setName} placeholder="Name a theme built on the picker's color" maxLength={24} onEnter={saveCustom} />
             <Button onClick={saveCustom} disabled={!name.trim()}>Save theme</Button>
           </div>
         </div>
       ) : scr.frames.length === 0 ? (
         <div className="empty">
-          <span>Load a GIF or picture on the Screen page, then its colours can go on the keys.</span>
+          <span>Load a GIF or picture on the Screen page, then its colors can go on the keys.</span>
           <Button small onClick={() => editUi({ tab: 'screen' })} icon={<Icon name="screen" size={16} />}>Open Screen</Button>
         </div>
       ) : !match ? (
         <div className="btn-row">
-          <Button onClick={runMatch} icon={<Icon name="image" size={16} />}>Take colours from the screen</Button>
+          <Button onClick={runMatch} icon={<Icon name="image" size={16} />}>Take colors from the screen</Button>
           <span className="hint">{scr.frames.length} {scr.frames.length === 1 ? 'frame' : 'frames'} in the Screen editor.</span>
         </div>
       ) : (
@@ -216,12 +216,12 @@ export function ThemePanel(p: {
             </div>
           )}
           {match.colors.length === 0 ? (
-            <p className="hint">That animation is near-black or near-white throughout, so it had no colours to take.</p>
+            <p className="hint">That animation is near-black or near-white throughout, so it had no colors to take.</p>
           ) : (
             <div
               className="swatches swatches-lg match-swatches"
               role="group"
-              aria-label="Matched colours"
+              aria-label="Matched colors"
               onKeyDown={(e) => { if (e.key === 'Escape') setEditing(null); }}
             >
               {match.colors.map((c, i) => (
@@ -231,26 +231,26 @@ export function ThemePanel(p: {
                   className={`swatch${editing === i ? ' is-on' : ''}`}
                   style={{ background: c }}
                   aria-pressed={editing === i}
-                  aria-label={`Matched colour ${c}`}
+                  aria-label={`Matched color ${c}`}
                   title={`${c}. Click, then change it with the picker. Delete removes it.`}
                   onClick={() => editSwatch(i)}
                   onKeyDown={(e) => { if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); removeSwatch(i); } }}
                 />
               ))}
               {match.colors.length < MAX_MATCH && (
-                <button type="button" className="swatch swatch-add" aria-label="Add the picker's colour" title="Add the picker's colour" onClick={addSwatch}>
+                <button type="button" className="swatch swatch-add" aria-label="Add the picker's color" title="Add the picker's color" onClick={addSwatch}>
                   <Icon name="plus" size={14} />
                 </button>
               )}
             </div>
           )}
           <p className="hint">
-            {editing !== null ? 'The picker now changes the outlined colour. Click it again or press Esc to stop.' : 'Click a colour to change it with the picker; Delete removes it.'}
+            {editing !== null ? 'The picker now changes the outlined color. Click it again or press Esc to stop.' : 'Click a color to change it with the picker; Delete removes it.'}
           </p>
         </div>
       )}
 
-      <div className="theme-shades" role="img" aria-label={`${shades.length} colours in use`}>
+      <div className="theme-shades" role="img" aria-label={`${shades.length} colors in use`}>
         {shades.map((c) => <span key={c} style={{ background: c }} />)}
       </div>
 
@@ -274,7 +274,7 @@ export function ThemePanel(p: {
         <Button tone="primary" onClick={apply} disabled={!result}>Apply to keys</Button>
       </div>
       <p className="hint theme-status" role="status">
-        {status || (result ? '' : s.source === 'match' && match ? `Needs at least ${MIN_COLORS} colours.` : '')}
+        {status || (result ? '' : s.source === 'match' && match ? `Needs at least ${MIN_COLORS} colors.` : '')}
       </p>
     </section>
   );

@@ -319,7 +319,7 @@ export function ScreenPage() {
         </Panel>
         <Panel title="Output">
           <p className="hint">
-            {st.frames.length} frame{st.frames.length === 1 ? '' : 's'} · {totalPages} pages of 4 KB · about {Math.ceil((totalPages * 0.18) / 6) / 10} min to upload.
+            {st.frames.length} frame{st.frames.length === 1 ? '' : 's'} in {totalPages} pages of 4 KB, about {Math.ceil((totalPages * 0.18) / 6) / 10} min to upload.
             {!hasLcd && connected ? ' The screen interface was not found on this connection.' : ''}
           </p>
           <Button onClick={saveGif} disabled={!st.frames.length} icon={<Icon name="download" size={16} />}>Export GIF</Button>

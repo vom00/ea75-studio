@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Keyboard } from '../components/Keyboard.tsx';
 import { Button, Empty, PageHead, Panel, Select, Slider, Toggle } from '../components/ui.tsx';
 import { Icon } from '../components/icons.tsx';
@@ -14,6 +14,7 @@ const ALL = KEYS.map((k) => k.led);
 const DEFAULT_COLORS = ['#ff3d6e', '#ffb000', '#2ec5ff'];
 
 export function LivePage() {
+  const calm = useReducedMotion(); // reduced motion: fades only, no movement or size change
   const live = useStore((s) => s.doc.live);
   const selection = useStore((s) => s.ui.selection);
   const { conn } = useDevice();
@@ -82,7 +83,7 @@ export function LivePage() {
             {live.layers.map((l, i) => {
               const def = LIVE_EFFECTS.find((e) => e.id === l.effect)!;
               return (
-                <motion.div key={l.id} className="layer" layout initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, height: 0, marginBottom: 0 }}>
+                <motion.div key={l.id} className="layer" layout initial={{ opacity: 0, y: calm ? 0 : -6 }} animate={{ opacity: 1, y: 0 }} exit={calm ? { opacity: 0 } : { opacity: 0, height: 0, marginBottom: 0 }}>
                   <div className="layer-head">
                     <input className="input input-sm layer-name" value={l.name} aria-label="Layer name" onChange={(e) => setLayer(l.id, { name: e.target.value }, `ln-${l.id}`)} />
                     <span className="badge badge-muted">{l.leds.length} keys</span>

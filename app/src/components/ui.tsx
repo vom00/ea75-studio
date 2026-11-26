@@ -2,6 +2,7 @@
 import { motion } from 'motion/react';
 import type { ReactNode } from 'react';
 import { useId } from 'react';
+import { Roll } from './Roll.tsx';
 
 type Tone = 'default' | 'primary' | 'ghost' | 'danger';
 
@@ -52,7 +53,7 @@ export function Slider(p: {
     <div className={`field slider${p.disabled ? ' is-disabled' : ''}`}>
       <div className="field-row">
         <label htmlFor={id}>{p.label}</label>
-        <output htmlFor={id} className="mono">{p.format ? p.format(p.value) : p.value}</output>
+        <output htmlFor={id} className="mono"><Roll value={p.format ? p.format(p.value) : p.value} /></output>
       </div>
       <input
         id={id}
