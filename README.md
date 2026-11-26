@@ -73,7 +73,7 @@ send half of it, but nothing works reliably until the maker's app is closed.
 | Per-key colors | To-scale keyboard: brush, eraser, eyedropper, marquee select, zones, gradients across a selection; read the colors back from the keyboard; live preview on the keyboard before saving |
 | Real-time | Layered effects computed here and streamed to the keyboard (starlight, breathing, rainbow wave, …) on chosen keys; **Follow OpenRGB**: the keyboard takes its colours from one of your OpenRGB devices, so it joins OpenRGB's lighting (needs the [bridge](bridge/README.md)) |
 | Music | Turns shared system audio or the microphone into rhythm or amplitude lighting |
-| Screen | 135 × 240 display: import GIF/PNG/JPG, frame editor (brush, eraser, text, grid, undo), per-frame delays, RGB565 preview, export GIF, upload; clock sync |
+| Screen | 135 × 240 display: import GIF/PNG/JPG, frame editor (brush, eraser, text, grid, undo), per-frame delays, RGB565 preview, export GIF, upload; clock sync. Short animations can play several times per loop, so the screen's black moment at each restart comes less often |
 | Key mapping | Main and Fn layers: keys, shortcuts, Windows actions, media, mouse, macros, multi-key, disable |
 | Macros | Record keys and mouse buttons with real, fixed or no delays; step editor; text to macro; memory meter |
 | Settings | Key response time, Fn Momentary / Toggle, Win / Alt+Tab / Alt+F4 locks, sleep time, clock; **OpenRGB**: show the keyboard's colours on your other RGB devices and give them back (needs the [bridge](bridge/README.md)) |
@@ -161,6 +161,11 @@ Everything here is marked [unverified] in [analysis/PROTOCOL.md](analysis/PROTOC
 - **2.4G receiver.** Whether settings work through it, and how to read the battery level.
 - **Clock on the screen.** The packet is byte-for-byte what the maker's app sends; whether the screen shows the right
   time needs a look at it.
+- **The black moment when an animation starts over.**
+  - Seen on your keyboard with a 6-frame, 0.6 s GIF.
+  - The decoded frames have no black frame, and our upload matches the maker's byte for byte (all but the unexplained
+    `04 72` argument), so it looks like the keyboard's own player [unverified].
+  - Not checked: whether the maker's app shows the same. "Times per loop" on the Screen page makes the moment rarer.
 
 ## Not done, and why
 

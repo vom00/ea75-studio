@@ -8,8 +8,11 @@ import { okToSend } from '../components/firstSend.ts';
 import { device, useDevice } from '../lib/device.ts';
 import { LCD, blankFrame, buildBlob, clampDelay, decodeFile, exportGif, frameId, quantize565, screen, useScreen } from '../lib/lcd.ts';
 import type { Fit, Frame } from '../lib/lcd.ts';
+import { formatDuration, loopMs, maxRepeats, repeated, uploadPages, uploadSeconds } from '../lib/screenLoop.ts';
 import { editUi, useStore } from '../lib/store.ts';
-import { PAGE_LEN } from '../protocol/constants.ts';
+
+// Kept for the session, like the frames themselves.
+let rememberedRepeat = 1;
 
 type DrawTool = 'brush' | 'erase' | 'text';
 const SIZES = { S: 2, M: 5, L: 10 } as const;
@@ -27,8 +30,8 @@ function Thumb({ f, on, index, onClick }: { f: Frame; on: boolean; index: number
   return (
     <button type="button" className={`thumb${on ? ' is-on' : ''}`} onClick={onClick} aria-pressed={on} aria-label={`Frame ${index + 1}, ${f.delay} ms`}>
       <canvas ref={ref} width={LCD.W} height={LCD.H} />
-      <span className="thumb-n mono">{index + 1}</span>
-      <span className="thumb-d mono">{f.delay}ms</span>
+      <span className="thumb-n mono">{index + 1}</span>{' '}
+      <span className="thumb-d mono">{f.delay} ms</span>
     </button>
   );
 }
@@ -48,6 +51,7 @@ export function ScreenPage() {
   const [playing, setPlaying] = useState(false);
   const [playIdx, setPlayIdx] = useState(0);
   const [loading, setLoading] = useState(false);
+  const [repeat, setRepeat] = useState(rememberedRepeat);
   const history = useRef<{ id: string; rgba: Uint8ClampedArray }[]>([]);
   const editor = useRef<HTMLCanvasElement>(null);
   const preview = useRef<HTMLCanvasElement>(null);
@@ -163,11 +167,16 @@ export function ScreenPage() {
   });
   const clearFrame = () => { if (!frame) return; snapshot(); updateFrame(frame.id, { rgba: blankFrame(st.bg).rgba }); };
 
-  const totalPages = st.frames.length ? Math.ceil((LCD.HEADER + st.frames.length * LCD.W * LCD.H * 2) / PAGE_LEN) : 0;
+  // Short animations can be played several times per loop, so the screen's black moment at each restart comes less often.
+  const repeatMax = maxRepeats(st.frames.length);
+  const reps = Math.min(repeat, repeatMax);
+  const sentFrames = reps > 1 ? repeated(st.frames, reps) : st.frames;
+  const totalPages = uploadPages(sentFrames.length);
+  const changeRepeat = (v: number) => { rememberedRepeat = v; setRepeat(v); };
   const upload = async () => {
     try {
       if (!okToSend('screen')) return;
-      const blob = buildBlob(st.frames, st.dither);
+      const blob = buildBlob(sentFrames, st.dither);
       await uploadScreen(blob);
     } catch (e) {
       device.log('error', (e as Error).message);
@@ -318,8 +327,17 @@ export function ScreenPage() {
           <Toggle label="Dither" hint="Smooths gradients on the 16-bit screen." checked={st.dither} onChange={(v) => screen.set({ dither: v })} />
         </Panel>
         <Panel title="Output">
+          {st.frames.length > 0 && repeatMax > 1 && (
+            <>
+              <Slider label="Times per loop" value={reps} min={1} max={repeatMax} format={(v) => `${v}×`} onChange={changeRepeat} />
+              <p className="hint">
+                The keyboard's screen goes black for a moment each time the animation starts over. Playing it more times
+                per loop makes that rarer: one loop now lasts {formatDuration(loopMs(sentFrames) / 1000)}.
+              </p>
+            </>
+          )}
           <p className="hint">
-            {st.frames.length} frame{st.frames.length === 1 ? '' : 's'} in {totalPages} pages of 4 KB, about {Math.ceil((totalPages * 0.18) / 6) / 10} min to upload.
+            {sentFrames.length} frame{sentFrames.length === 1 ? '' : 's'} in {totalPages} pages of 4 KB, about {formatDuration(uploadSeconds(sentFrames.length))} to upload.
             {!hasLcd && connected ? ' The screen interface was not found on this connection.' : ''}
           </p>
           <Button onClick={saveGif} disabled={!st.frames.length} icon={<Icon name="download" size={16} />}>Export GIF</Button>
