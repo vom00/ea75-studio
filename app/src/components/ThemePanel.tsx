@@ -1,6 +1,6 @@
 // Theme and Match screen, on the Per-key page: lay a family of close shades, or the colors of the animation in the
-// Screen editor, over the keys so that no two touching keys match. This only edits the drawing; sending stays with
-// the page's Send button and its one-time ask.
+// Screen editor, over the keys so that no two touching keys match. Every choice here goes straight onto the keys (one
+// undo step each); the page then sends them, live or with its Send button.
 import { useEffect, useMemo, useState } from 'react';
 import { Button, Segmented, Slider, TextInput, Toggle } from './ui.tsx';
 import { Icon } from './icons.tsx';
@@ -15,8 +15,9 @@ type Source = 'theme' | 'match';
 interface Settings { source: Source; themeId: string; variety: number; floor: number; layout: ThemeLayout; seed: number; lock: boolean }
 interface Match { key: string; colors: string[] }
 
-// Kept for the session, so a trip to the Screen page (to load a GIF) doesn't lose them.
-let remembered: Settings = { source: 'theme', themeId: 'blue', variety: 60, floor: 35, layout: 'mixed', seed: 1, lock: false };
+// Kept for the session, so a trip to the Screen page (to load a GIF) doesn't lose them. No theme is chosen until one
+// is clicked, so nothing shows as applied that wasn't.
+let remembered: Settings = { source: 'theme', themeId: '', variety: 60, floor: 35, layout: 'mixed', seed: 1, lock: false };
 let rememberedMatch: Match | null = null;
 
 const SHADES = 12;
@@ -36,87 +37,82 @@ export function ThemePanel(p: {
   /** The picker's color: new custom themes start from it, and it edits the chosen matched color. */
   brush: string;
   onBrush: (hex: string) => void;
-  onPreview: (colors: Record<string, string> | null) => void;
-  onApply: (colors: Record<string, string>) => void;
+  /** Puts colors on the keys. Calls sharing a `group` (a slider drag) make one undo step. */
+  onApply: (colors: Record<string, string>, group?: string) => void;
 }) {
   const [s, setS] = useState(remembered);
   const [saved, setSaved] = useState<SavedThemes>(loadThemes);
   const [match, setMatchState] = useState(rememberedMatch);
-  const [active, setActive] = useState(false);
   const [editing, setEditing] = useState<number | null>(null);
   const [name, setName] = useState('');
   const [status, setStatus] = useState('');
   const scr = useScreen();
   const framesNow = framesKey(scr.frames);
 
-  useEffect(() => { remembered = s; }, [s]);
-
-  const set = (patch: Partial<Settings>) => {
-    setS((cur) => ({ ...cur, ...patch }));
-    setActive(true);
-    setStatus('');
-  };
-  const setMatch = (m: Match | null) => {
-    rememberedMatch = m;
-    setMatchState(m);
-    setActive(true);
-    setStatus('');
-  };
   const store = (next: SavedThemes) => { saveThemes(next); setSaved(next); };
 
   const themes = useMemo(() => [...THEME_PRESETS, ...saved.custom], [saved.custom]);
-  const spec = themes.find((t) => t.id === s.themeId) ?? THEME_PRESETS[2];
+  const themeOf = (st: Settings) => themes.find((t) => t.id === st.themeId) ?? null;
   const strips = useMemo(() => new Map(themes.map((t) => [t.id, strip(themeShades(t, 0.6, 0.35, 10))])), [themes]);
 
-  const shades = useMemo(() => {
-    if (s.source === 'theme') return themeShades(spec, s.variety / 100, s.floor / 100, SHADES);
-    return [...new Set((match?.colors ?? []).map((c) => withFloor(c, s.floor / 100)))];
-  }, [s.source, spec, s.variety, s.floor, match]);
+  const shadesFor = (st: Settings, m: Match | null): string[] => {
+    if (st.source === 'match') return [...new Set((m?.colors ?? []).map((c) => withFloor(c, st.floor / 100)))];
+    const t = themeOf(st);
+    return t ? themeShades(t, st.variety / 100, st.floor / 100, SHADES) : [];
+  };
+  const shades = shadesFor(s, match);
+  const canApply = shades.length >= MIN_COLORS;
 
   const sel = useMemo(() => new Set(p.selection), [p.selection]);
   const painted = useMemo(() => (s.lock ? handPainted(p.current, saved.lastApplied) : {}), [s.lock, p.current, saved.lastApplied]);
 
-  // The theme laid over the keys: kept keys (hand-painted, or outside the selection) stay as they are.
-  const result = useMemo(() => {
-    if (shades.length < MIN_COLORS) return null;
-    const keep: Record<string, string> = { ...painted };
+  /** Lays the theme for `st` over the keys and applies it. Kept keys (hand-painted, or outside the selection) stay. */
+  const applyWith = (st: Settings, m: Match | null, group?: string) => {
+    const sh = shadesFor(st, m);
+    if (sh.length < MIN_COLORS) {
+      setStatus(st.source === 'match' && m ? `Needs at least ${MIN_COLORS} colors.` : '');
+      return;
+    }
+    const keep: Record<string, string> = st.lock ? handPainted(p.current, saved.lastApplied) : {};
     if (sel.size) for (const [k, v] of Object.entries(p.current)) if (!sel.has(Number(k))) keep[k] = v;
-    const laid = layOut(shades, s.layout, s.seed, keep);
+    const laid = layOut(sh, st.layout, st.seed, keep);
     const colors: Record<string, string> = {};
+    const byTheme: Record<string, string> = {};
     for (const k of KEYS) {
       const led = String(k.led);
       if (keep[led]) colors[led] = keep[led];
-      else if (!sel.size || sel.has(k.led)) colors[led] = laid[led];
+      else if (!sel.size || sel.has(k.led)) colors[led] = byTheme[led] = laid[led];
     }
-    return { colors, keep };
-  }, [shades, s.layout, s.seed, painted, sel, p.current]);
+    p.onApply(colors, group);
+    store({ ...saved, lastApplied: { ...(saved.lastApplied ?? {}), ...byTheme } });
+    const n = Object.keys(byTheme).length;
+    const what = st.source === 'match' ? 'Screen colors' : themeOf(st)?.name ?? 'Theme';
+    setStatus(`${what} on ${n} ${n === 1 ? 'key' : 'keys'}. Ctrl+Z takes it back.`);
+  };
 
-  const { onPreview } = p;
-  useEffect(() => { onPreview(active && result ? result.colors : null); }, [active, result, onPreview]);
-  useEffect(() => () => onPreview(null), [onPreview]);
+  /** Changes a setting without touching the keys. */
+  const remember = (patch: Partial<Settings>) => {
+    const next = { ...s, ...patch };
+    remembered = next;
+    setS(next);
+    return next;
+  };
+  /** Changes a setting and puts the result on the keys. */
+  const set = (patch: Partial<Settings>, group?: string) => applyWith(remember(patch), match, group);
+  const setMatch = (m: Match | null, group?: string) => {
+    rememberedMatch = m;
+    setMatchState(m);
+    applyWith(s, m, group);
+  };
 
   // While a matched color is chosen, the picker edits it.
   useEffect(() => {
     if (editing === null || !match || match.colors[editing] === undefined || match.colors[editing] === p.brush) return;
     const colors = match.colors.slice();
     colors[editing] = p.brush;
-    setMatch({ ...match, colors });
+    setMatch({ ...match, colors }, 'theme-match-edit');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [p.brush]);
-
-  const apply = () => {
-    if (!result) return;
-    p.onApply(result.colors);
-    const byTheme: Record<string, string> = {};
-    for (const [k, v] of Object.entries(result.colors)) if (!(k in result.keep)) byTheme[k] = v;
-    store({ ...saved, lastApplied: { ...(saved.lastApplied ?? {}), ...byTheme } });
-    setActive(false);
-    setEditing(null);
-    const n = Object.keys(byTheme).length;
-    setStatus(`Theme on ${n} ${n === 1 ? 'key' : 'keys'}. Ctrl+Z takes it back; Send to keyboard keeps it.`);
-  };
-
-  const discard = () => { setActive(false); setEditing(null); setStatus(''); };
 
   const saveCustom = () => {
     const n = name.trim();
@@ -128,7 +124,7 @@ export function ThemePanel(p: {
   };
   const removeCustom = (id: string) => {
     store({ ...saved, custom: saved.custom.filter((t) => t.id !== id) });
-    if (s.themeId === id) setS((cur) => ({ ...cur, themeId: 'blue' }));
+    if (s.themeId === id) remember({ themeId: '' });
   };
 
   const runMatch = () => {
@@ -176,7 +172,7 @@ export function ThemePanel(p: {
         <div className="stack">
           <div className="theme-list" role="group" aria-label="Themes">
             {themes.map((t) => {
-              const on = t.id === spec.id;
+              const on = t.id === s.themeId;
               return (
                 <span key={t.id} className="theme-item">
                   <button type="button" className={`theme-chip${on ? ' is-on' : ''}`} aria-pressed={on} onClick={() => set({ themeId: t.id })}>
@@ -250,31 +246,36 @@ export function ThemePanel(p: {
         </div>
       )}
 
-      <div className="theme-shades" role="img" aria-label={`${shades.length} colors in use`}>
-        {shades.map((c) => <span key={c} style={{ background: c }} />)}
-      </div>
+      {shades.length > 0 && (
+        <div className="theme-shades" role="img" aria-label={`${shades.length} colors in use`}>
+          {shades.map((c) => <span key={c} style={{ background: c }} />)}
+        </div>
+      )}
 
       <div className="theme-controls">
         <Segmented label="Layout" value={s.layout} options={THEME_LAYOUTS} onChange={(v) => set({ layout: v })} />
         {s.source === 'theme' && (
-          <Slider label="Variety" value={s.variety} min={0} max={100} format={(v) => `${v}%`} onChange={(v) => set({ variety: v })} />
+          <Slider label="Variety" value={s.variety} min={0} max={100} format={(v) => `${v}%`} onChange={(v) => set({ variety: v }, 'theme-variety')} />
         )}
-        <Slider label="Brightness floor" value={s.floor} min={0} max={80} format={(v) => `${v}%`} onChange={(v) => set({ floor: v })} />
+        <Slider label="Brightness floor" value={s.floor} min={0} max={80} format={(v) => `${v}%`} onChange={(v) => set({ floor: v }, 'theme-floor')} />
         <Toggle
           label="Keep keys I painted"
           checked={s.lock}
-          onChange={(v) => set({ lock: v })}
+          onChange={(v) => remember({ lock: v })}
           hint={s.lock ? `${keptCount} painted ${keptCount === 1 ? 'key stays' : 'keys stay'} as ${keptCount === 1 ? 'it is' : 'they are'}. ${scope}` : scope}
         />
       </div>
 
       <div className="btn-row theme-actions">
-        <Button onClick={() => set({ seed: s.seed + 1 })} disabled={!result} icon={<Icon name="shuffle" size={16} />}>Shuffle</Button>
-        <Button tone="ghost" onClick={discard} disabled={!active}>Discard preview</Button>
-        <Button tone="primary" onClick={apply} disabled={!result}>Apply to keys</Button>
+        <Button onClick={() => set({ seed: s.seed + 1 })} disabled={!canApply} icon={<Icon name="shuffle" size={16} />}>Shuffle</Button>
       </div>
       <p className="hint theme-status" role="status">
-        {status || (result ? '' : s.source === 'match' && match ? `Needs at least ${MIN_COLORS} colors.` : '')}
+        {status ||
+          (s.source === 'theme' && !s.themeId
+            ? 'Click a theme to put it on the keys.'
+            : !canApply && s.source === 'match' && match
+              ? `Needs at least ${MIN_COLORS} colors.`
+              : '')}
       </p>
     </section>
   );

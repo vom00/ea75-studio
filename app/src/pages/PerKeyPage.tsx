@@ -8,6 +8,7 @@ import { Icon } from '../components/icons.tsx';
 import { preload3D, setView3D, useView3D } from '../components/view3d.ts';
 import { applyPerKey, perKeyMap, readColors } from '../lib/actions.ts';
 import { useDevice } from '../lib/device.ts';
+import { sendPerKeyLive } from '../lib/liveSend.ts';
 import { editDoc, editLib, editUi, endGroup, isDirty, pushRecent, uid, useStore } from '../lib/store.ts';
 import type { Tool } from '../lib/store.ts';
 import { useStream } from '../lib/useStream.ts';
@@ -32,18 +33,39 @@ export function PerKeyPage() {
   const stream = useStream();
   const stroke = useRef(0);
   const [presetName, setPresetName] = useState('');
-  // A theme being tried out shows on the drawing (and on the keyboard with the preview on) until applied or discarded.
-  const [themePreview, setThemePreview] = useState<Record<string, string> | null>(null);
-  const colors = useMemo(() => perKeyMap(themePreview ?? perKey.colors), [themePreview, perKey.colors]);
+  const colors = useMemo(() => perKeyMap(perKey.colors), [perKey.colors]);
   const targets = ui.selection.length ? ui.selection : ALL;
   const v3 = useView3D();
 
-  // Live preview: push the edited colors to the keyboard as a stream frame (not stored until Apply).
+  // Live preview: push the edited colors to the keyboard as a stream frame (not stored). Offered only with Live apply
+  // off; with it on, each change is stored on the keyboard anyway.
   useEffect(() => {
     // No throttle: the device queue already keeps only the newest frame, so the last edit always lands.
     stream.push(colors, perKey.brightness / 5);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [colors, perKey.brightness, stream.on]);
+
+  // Live apply (the same setting as on Effects): once a change made here settles, send it. Never on page open or on
+  // connect; a paint stroke goes out when the button is released.
+  const userChanged = useRef(false);
+  const painting = useRef(false);
+  const [strokes, setStrokes] = useState(0);
+  const pkKey = JSON.stringify(perKey);
+  useEffect(() => {
+    if (!userChanged.current || !lib.liveApply || !connected || !dirty) return;
+    const t = setTimeout(() => { void sendPerKeyLive(); }, painting.current ? 1500 : 300);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pkKey, lib.liveApply, strokes]);
+  const setLive = (v: boolean) => {
+    if (v && stream.on) stream.set(false);
+    editLib((l) => ({ ...l, liveApply: v }));
+  };
+
+  const edit = (recipe: Parameters<typeof editDoc>[0], group?: string) => {
+    userChanged.current = true;
+    editDoc(recipe, group);
+  };
 
   // Tool shortcuts.
   useEffect(() => {
@@ -59,7 +81,7 @@ export function PerKeyPage() {
   }, []);
 
   const setColors = (patch: Record<string, string | null>, group?: string) =>
-    editDoc((d) => {
+    edit((d) => {
       const next = { ...d.perKey.colors };
       for (const [k, v] of Object.entries(patch)) { if (v === null) delete next[k]; else next[k] = v; }
       return { ...d, perKey: { ...d.perKey, colors: next } };
@@ -68,6 +90,7 @@ export function PerKeyPage() {
   const paint = (leds: number[], erase: boolean) => {
     const patch: Record<string, string | null> = {};
     for (const l of leds) patch[l] = erase ? null : ui.color;
+    painting.current = true;
     setColors(patch, `stroke-${stroke.current}`);
   };
 
@@ -87,7 +110,8 @@ export function PerKeyPage() {
 
   const read = async () => {
     const c = await readColors();
-    if (c) editDoc((d) => ({ ...d, perKey: { ...d.perKey, colors: c } }));
+    // What was read is already on the keyboard: no live send for it (it reads 255 back as 253, so it would drift).
+    if (c) { userChanged.current = false; editDoc((d) => ({ ...d, perKey: { ...d.perKey, colors: c } })); }
   };
 
   const presets = lib.presets.filter((p) => p.kind === 'perkey');
@@ -123,18 +147,21 @@ export function PerKeyPage() {
           </div>
           <span className="toolbar-color" style={{ background: ui.color }} title={`Current color ${ui.color}`} />
           <span className="toolbar-info">{ui.selection.length ? `${ui.selection.length} selected` : 'Nothing selected'}. {keyCount} of 80 keys colored</span>
-          <Toggle label="Preview on keyboard" checked={stream.on} onChange={stream.set} disabled={!connected} />
+          <div className="toolbar-toggles">
+            <Toggle label="Live apply" checked={lib.liveApply} onChange={setLive} />
+            {!lib.liveApply && <Toggle label="Preview on keyboard" checked={stream.on} onChange={stream.set} disabled={!connected} />}
+          </div>
         </div>
 
         <div className="stage">
           <KeyboardStage
             view3d={v3.on}
             colors={colors}
-            tool={themePreview ? 'none' : ui.tool}
+            tool={ui.tool}
             brushColor={ui.color}
             selection={ui.selection}
             onPaint={paint}
-            onStrokeEnd={() => { stroke.current++; endGroup(); pushRecent(ui.color); }}
+            onStrokeEnd={() => { stroke.current++; endGroup(); pushRecent(ui.color); painting.current = false; setStrokes((n) => n + 1); }}
             onPick={(led) => { editUi({ color: perKey.colors[led] ?? '#000000', tool: 'brush' }); }}
             onSelect={select}
             label="Per-key color editor"
@@ -145,8 +172,6 @@ export function PerKeyPage() {
               <p className="stage-note">{v3.blocked}</p>
             ) : v3.on ? (
               <p className="stage-note">The 3D view is a preview: drag to tilt it. Show flat to paint.</p>
-            ) : themePreview ? (
-              <p className="stage-note live">Theme preview, not applied yet. Painting comes back after Apply or Discard.</p>
             ) : stream.on ? (
               <p className="stage-note live"><span className="live-dot" /> Showing on the keyboard. Turn the preview off to go back to its saved lighting.</p>
             ) : (
@@ -163,8 +188,7 @@ export function PerKeyPage() {
           selection={ui.selection}
           brush={ui.color}
           onBrush={(hex) => editUi({ color: hex })}
-          onPreview={setThemePreview}
-          onApply={(c) => { editDoc((d) => ({ ...d, perKey: { ...d.perKey, colors: c } })); endGroup(); }}
+          onApply={(c, group) => edit((d) => ({ ...d, perKey: { ...d.perKey, colors: c } }), group)}
         />
 
         <Panel title="Select">
@@ -193,7 +217,7 @@ export function PerKeyPage() {
           <GradientEditor color={ui.color} targets={targets} onApply={(c) => setColors(c)} />
         </Panel>
         <Panel title="Brightness">
-          <Slider label="Per-key brightness" value={perKey.brightness} min={0} max={5} onChange={(v) => editDoc((d) => ({ ...d, perKey: { ...d.perKey, brightness: v } }), 'pk-bright')} />
+          <Slider label="Per-key brightness" value={perKey.brightness} min={0} max={5} onChange={(v) => edit((d) => ({ ...d, perKey: { ...d.perKey, brightness: v } }), 'pk-bright')} />
         </Panel>
         <Panel title="Saved schemes">
           <div className="inline-form">
@@ -203,7 +227,7 @@ export function PerKeyPage() {
           <ul className="preset-list">
             {presets.map((p) => (
               <li key={p.id}>
-                <button type="button" className="preset" onClick={() => p.perKey && editDoc((d) => ({ ...d, perKey: p.perKey! }))}>
+                <button type="button" className="preset" onClick={() => p.perKey && edit((d) => ({ ...d, perKey: p.perKey! }))}>
                   <span className="preset-dots">
                     {Object.values(p.perKey?.colors ?? {}).slice(0, 5).map((c, i) => <span key={i} style={{ background: c }} />)}
                   </span>
