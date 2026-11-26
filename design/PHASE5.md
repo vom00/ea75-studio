@@ -1,8 +1,8 @@
 # Phase 5
 
-(a) is built. You approved `three` and `@types/three`. (b) is still a plan: it touches the OpenRGB setup on this
-PC and needs a new `bridge/` folder outside the UI files, so it waits for your go-ahead. Facts I checked are
-stated plainly. Everything else is marked [unverified].
+(a) and (b) B1 are built. You approved `three`, and then (b) ("Start"). B1 has run only against a fake OpenRGB so
+far. It has not yet connected to the real OpenRGB on this PC (see "(b) Status"). Facts I checked are stated plainly.
+Everything else is marked [unverified].
 
 ## (a) Status: built
 
@@ -32,6 +32,71 @@ stated plainly. Everything else is marked [unverified].
   - 20 on/off switches leave no canvas or context behind.
   - Switching sends nothing: no Activity log lines.
   - Under reduced motion there is no transform on the 3D layer or the log drawer.
+
+## (b) Status: B1 built, tested against a fake OpenRGB
+
+- **What it is.**
+  - `bridge/` is a small local server that uses only Node built-ins and has no dependency. See
+    [bridge/README.md](../bridge/README.md).
+  - In Settings, an "OpenRGB" panel lists your OpenRGB devices.
+  - "Show keyboard colours" spreads the keyboard's per-key colours, or its effect, left to right over the devices
+    you tick.
+  - "Give back" restores each device's own mode and colours, then reads them back to check. Stopping the bridge
+    does the same.
+  - The EA75 is always left out, and Demo mode sends nothing.
+- **Checked against OpenRGB's own documentation** (`OpenRGBSDK.md` and `RGBControllerInterface.h` on master):
+  - Header: the 16-byte `ORGB` header.
+  - Strings and sizes: string length prefixes include the NUL, and `data_size` counts itself.
+  - Colours are sent as R, G, B, 0.
+  - Protocol versions 0–5: the bridge uses min(server, 5).
+- **Changes from the plan:**
+  - **No token.** Instead, the bridge answers only requests addressed to `127.0.0.1` or `localhost`. That blocks
+    DNS rebinding.
+  - **Only this app may call it.** Requests from other pages' origins are refused, so other websites can't use it.
+    The bridge accepts only JSON POSTs.
+  - **Why the token went.** A token would only have kept out programs already running on this PC, and those can
+    reach OpenRGB's port 6742 directly anyway. So it added a paste step and no protection.
+  - **It is not a packet relay.** The browser sends a small JSON request, and the bridge builds the packets itself.
+    It can build only these: protocol version, client name, controller count, controller data, set custom mode
+    and update LEDs. UpdateMode is used only to put back a mode it recorded itself. Everything else throws
+    `Refused`.
+  - **The blocked list lives in `bridge/codec.ts` and `bridge/README.md`.** It includes SaveMode, profiles,
+    plugins, settings, zone resize and rescan. It is not in PROTOCOL.md, because the design-pass rules keep
+    `analysis/` unchanged.
+  - **No status pill, and no server-sent events.**
+    - State shows only in the Settings panel.
+    - The panel fetches when you act.
+    - Nothing is fetched until you click "Look for the bridge", or until the bridge has been found in this
+      browser before.
+  - **New: repaint detection.** The bridge reads each device twice, 250 ms apart. If something else keeps changing
+    a device's colours, the panel says so.
+- **Results:**
+  - **Bridge** (`npm test` in `bridge/`): 17/17 tests, against a fake SDK server that records every packet. The
+    tests check:
+    - that every blocked id is refused;
+    - that only the allowed packets went out;
+    - give back, for a direct mode and for a hardware effect;
+    - Ctrl+C give back;
+    - that the EA75 is left out;
+    - Host and Origin refusals.
+
+    Typecheck clean.
+  - **Panel** (`design/tools/check-openrgb.mjs`):
+    - It goes through no bridge, bridge found, list, show and give back.
+    - Modes read back as they started.
+    - The first-send question appears once.
+    - Demo mode disables Show.
+    - axe 0, no console errors.
+  - **App** (`npm test` in `app/`): 88/88. Typecheck clean. Main chunk 177.24 KB gzip, as before.
+- **Not done: the real OpenRGB.**
+  - OpenRGB's SDK server is off on this PC: port 6742 is not listening.
+  - Per `rgb-sync/report.md`, OpenRGB finds three devices: the Viper Ultimate, the Mouse Dock Chroma and the ASRock
+    board. The EA75 is not one of them.
+  - Your `rgb-sync` setup sends the Effects plugin's Spectrum Cycling to all three, 30 times a second. That would
+    paint over anything the bridge shows within about 33 ms. The panel would flag it as repainting.
+  - Starting the SDK server is your call, so I have not changed OpenRGB.
+- **Web app or PC app:** see [APP-SHAPE.md](APP-SHAPE.md). Recommended: install it as an app window served by the
+  bridge. That works offline and needs no new dependency.
 
 ## (a) A 3D keyboard preview, loaded only when asked for
 
@@ -122,6 +187,9 @@ the real OpenRGB.
 
 ## Order and size
 1. (a) is done (see Status above).
-2. (b) B1 after you approve touching OpenRGB: the relay, codec and tests first, then the Settings switch, then
-   the first push with your OK.
-3. B2 only if you ask for it after B1.
+2. (b) B1 is built and tested against the fake server. Still to do:
+   - You start OpenRGB's SDK server.
+   - The first read-only connection.
+   - The first show, with your OK.
+3. B2 only if you ask for it after B1. With your Effects plugin running, B2 (the keyboard follows OpenRGB) looks
+   more useful than B1 [unverified].

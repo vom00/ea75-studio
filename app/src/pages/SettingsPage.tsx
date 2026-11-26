@@ -1,5 +1,6 @@
 import { Button, DirtyDot, PageHead, Panel, Segmented, Toggle } from '../components/ui.tsx';
 import { Icon } from '../components/icons.tsx';
+import { OpenRGBPanel } from '../components/OpenRGBPanel.tsx';
 import { applyOptions, syncClock } from '../lib/actions.ts';
 import { okToSend } from '../components/firstSend.ts';
 import { device, useDevice } from '../lib/device.ts';
@@ -73,6 +74,7 @@ export function SettingsPage() {
           <p className="hint">The screen shows the time. Sync it to this computer's clock; the official app does this every time it starts.</p>
           <Button onClick={() => syncClock()} disabled={!connected} icon={<Icon name="clock" size={16} />}>Sync clock now</Button>
         </Panel>
+        <OpenRGBPanel />
         <Panel title="Not available in this app" className="blocked-panel">
           <p className="hint">
             These features exist in the maker's app. This app refuses them in code: nothing is sent, and there is no command for them to send.

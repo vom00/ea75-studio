@@ -1,0 +1,14 @@
+{
+  "name": "ea75-studio-bridge",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Serves the built EA75 Studio app and relays a few OpenRGB SDK requests. Node built-ins only.",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "start": "node server.ts",
+    "fake": "node fake.ts",
+    "test": "node --test test/codec.test.ts test/bridge.test.ts",
+    "typecheck": "node ../app/node_modules/typescript/bin/tsc -p tsconfig.json"
+  }
+}

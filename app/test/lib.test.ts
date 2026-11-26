@@ -114,3 +114,28 @@ describe('text to macro', () => {
     ]);
   });
 });
+
+// ---- OpenRGB colour spread (Phase 5b) ----
+import { spread } from '../src/lib/openrgb.ts';
+import { KEYS as ALL_KEYS } from '../src/protocol/layout.ts';
+
+describe('spread keyboard colours over another device', () => {
+  const byX = (fn: (x: number) => { r: number; g: number; b: number }) => new Map(ALL_KEYS.map((k) => [k.led, fn(k.x + k.w / 2)]));
+  it('keeps left on the left and right on the right', () => {
+    const m = byX((x) => (x < 8 ? { r: 255, g: 0, b: 0 } : { r: 0, g: 0, b: 255 }));
+    const s = spread(m, 4);
+    expect(s[0]).toEqual({ r: 255, g: 0, b: 0 });
+    expect(s[3]).toEqual({ r: 0, g: 0, b: 255 });
+  });
+  it('gives every LED a colour, even with more LEDs than key columns', () => {
+    const m = byX(() => ({ r: 10, g: 20, b: 30 }));
+    const s = spread(m, 120);
+    expect(s).toHaveLength(120);
+    expect(s.every((c) => c.r === 10 && c.g === 20 && c.b === 30)).toBe(true);
+  });
+  it('ignores unlit keys, and an unlit keyboard gives black', () => {
+    const one = new Map([[ALL_KEYS[0].led, { r: 0, g: 200, b: 0 }]]);
+    expect(spread(one, 3).every((c) => c.g === 200)).toBe(true);
+    expect(spread(new Map(), 2)).toEqual([{ r: 0, g: 0, b: 0 }, { r: 0, g: 0, b: 0 }]);
+  });
+});

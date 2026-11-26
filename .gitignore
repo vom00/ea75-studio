@@ -12,3 +12,6 @@ analysis/prior-art/
 
 # Raw hook logs (16 MB). The cases the tests use are extracted into app/test/fixtures/.
 analysis/captures/*.jsonl
+
+# TypeScript build cache.
+*.tsbuildinfo

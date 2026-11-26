@@ -26,6 +26,16 @@ against a simulated keyboard and sends nothing.
 
 For a fixed build instead of the dev server: `npm run build`, then `npm run preview` (same address).
 
+**As an app on this PC.** You can install the app as its own window:
+
+1. Run `npm run build` in `app/`.
+2. Run `npm start` in `bridge/`.
+3. Open **http://127.0.0.1:5176** and click the install button in the address bar.
+
+After that the window opens from the Start menu, even with nothing running. Chrome asks for the keyboard once more
+there, because it is a different address. [design/APP-SHAPE.md](design/APP-SHAPE.md) explains why this was chosen
+over Electron or Tauri.
+
 **Close the maker's app first.** It polls the keyboard's colors several times a second, and the keyboard has a single
 reply buffer, so with both open each app can get the other's replies. This app then stops the command rather than
 send half of it, but nothing works reliably until the maker's app is closed.
@@ -41,7 +51,7 @@ send half of it, but nothing works reliably until the maker's app is closed.
 | Screen | 135 × 240 display: import GIF/PNG/JPG, frame editor (brush, eraser, text, grid, undo), per-frame delays, RGB565 preview, export GIF, upload; clock sync |
 | Key mapping | Main and Fn layers: keys, shortcuts, Windows actions, media, mouse, macros, multi-key, disable |
 | Macros | Record keys and mouse buttons with real, fixed or no delays; step editor; text to macro; memory meter |
-| Settings | Key response time, Fn Momentary / Toggle, Win / Alt+Tab / Alt+F4 locks, sleep time, clock |
+| Settings | Key response time, Fn Momentary / Toggle, Win / Alt+Tab / Alt+F4 locks, sleep time, clock; **OpenRGB**: show the keyboard's colours on your other RGB devices and give them back (needs the [bridge](bridge/README.md)) |
 | Profiles | Save, load, load-and-send, rename, export and import whole setups |
 
 Everywhere: undo / redo (Ctrl+Z, Ctrl+Y), JSON import / export of everything (top bar), an HSV color wheel with hex
@@ -53,6 +63,9 @@ an activity log of every command.
 Firmware update, bootloader / DFU, factory reset and "reset keyboard" are **refused in code** (`app/src/protocol/guard.ts`):
 the app only sends opcodes on an allowlist, checks each packet's shape against its header, and has no way to build
 those commands. Settings shows them as "Not available in this app". Unit tests check every refusal.
+
+The OpenRGB bridge has its own allowlist. It refuses SaveMode, profile, plugin, settings and zone-resize packets, it
+always leaves the EA75 out, and it never saves anything to a device. See [bridge/README.md](bridge/README.md).
 
 ## Tools for testing
 
