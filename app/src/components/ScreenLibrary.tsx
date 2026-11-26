@@ -1,0 +1,149 @@
+// "Uploaded animations" on the Screen page: every animation sent to the keyboard, kept in this browser, so any of them
+// can go back on the keyboard (it holds one at a time) or be opened in the editor again.
+import { useEffect, useRef, useState } from 'react';
+import { Button, Panel } from './ui.tsx';
+import { Icon } from './icons.tsx';
+import { okToSend } from './firstSend.ts';
+import { uploadScreen } from '../lib/actions.ts';
+import { device, useDevice } from '../lib/device.ts';
+import { buildBlob } from '../lib/lcdBlob.ts';
+import { repeated } from '../lib/screenLoop.ts';
+import { PH, PW, deleteAnimation, framesHash, loadFrames, loadLibrary, renameAnimation, setOnKeyboard, touchUploaded, useLibrary } from '../lib/screenLibrary.ts';
+import type { SavedAnim, SavedFrame } from '../lib/screenLibrary.ts';
+
+const reduced = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const when = (t: number) => new Date(t).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+
+function Preview({ anim, playing }: { anim: SavedAnim; playing: boolean }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const [i, setI] = useState(0);
+  const frame = anim.preview[playing ? i % anim.preview.length : 0];
+  useEffect(() => {
+    const g = ref.current?.getContext('2d');
+    if (g && frame) g.putImageData(new ImageData(new Uint8ClampedArray(frame.rgba), PW, PH), 0, 0);
+  }, [frame]);
+  useEffect(() => {
+    if (!playing || anim.preview.length < 2) { setI(0); return; }
+    const t = setTimeout(() => setI((n) => n + 1), anim.preview[i % anim.preview.length].delay);
+    return () => clearTimeout(t);
+  }, [playing, i, anim.preview]);
+  return <canvas ref={ref} width={PW} height={PH} className="anim-preview" aria-hidden="true" />;
+}
+
+function Card(p: {
+  anim: SavedAnim; on: boolean; canUpload: boolean; demo: boolean; editorHash: string | null;
+  onOpen: (frames: SavedFrame[], anim: SavedAnim) => void;
+}) {
+  const { anim } = p;
+  const [name, setName] = useState(anim.name);
+  const [hover, setHover] = useState(false);
+  const [armed, setArmed] = useState<'delete' | 'open' | null>(null);
+  useEffect(() => setName(anim.name), [anim.name]);
+  useEffect(() => {
+    if (!armed) return;
+    const t = setTimeout(() => setArmed(null), 4000);
+    return () => clearTimeout(t);
+  }, [armed]);
+
+  const put = async () => {
+    if (!okToSend('screen')) return;
+    const frames = await loadFrames(anim.id);
+    if (!frames) { device.log('error', `"${anim.name}" has no frames stored any more.`); return; }
+    try {
+      const ok = await uploadScreen(buildBlob(repeated(frames, anim.repeat), anim.dither));
+      if (!ok) return;
+      await touchUploaded(anim.id);
+      if (!p.demo) setOnKeyboard(anim.id);
+    } catch (e) {
+      device.log('error', (e as Error).message);
+    }
+  };
+  const open = async () => {
+    // Opening replaces the editor's frames: ask once unless they are already saved here.
+    if (p.editorHash && armed !== 'open') { setArmed('open'); return; }
+    setArmed(null);
+    const frames = await loadFrames(anim.id);
+    if (frames) p.onOpen(frames, anim);
+  };
+  const remove = () => {
+    if (armed !== 'delete') { setArmed('delete'); return; }
+    void deleteAnimation(anim.id);
+  };
+
+  const loop = anim.repeat > 1 ? `, ${anim.repeat}× per loop` : '';
+  return (
+    <li
+      className={`anim-card${p.on ? ' is-on' : ''}`}
+      onPointerEnter={() => setHover(true)}
+      onPointerLeave={() => setHover(false)}
+      onFocus={() => setHover(true)}
+      onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setHover(false); }}
+    >
+      <Preview anim={anim} playing={hover && !reduced()} />
+      <div className="anim-body">
+        <input
+          className="anim-name"
+          value={name}
+          maxLength={40}
+          aria-label="Animation name"
+          onChange={(e) => setName(e.target.value)}
+          onBlur={() => { if (name.trim()) void renameAnimation(anim.id, name); else setName(anim.name); }}
+          onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); if (e.key === 'Escape') { setName(anim.name); e.currentTarget.blur(); } }}
+        />
+        <p className="anim-meta">{anim.frameCount} {anim.frameCount === 1 ? 'frame' : 'frames'}{loop}</p>
+        <p className="anim-meta">{anim.uploadedAt ? `Uploaded ${when(anim.uploadedAt)}` : 'Not uploaded yet'}</p>
+        {p.on && <p className="anim-on"><Icon name="check" size={14} /> On the keyboard</p>}
+        <div className="anim-actions">
+          <Button small tone="primary" onClick={() => void put()} disabled={!p.canUpload} icon={<Icon name="upload" size={14} />}>
+            {p.on ? 'Upload again' : 'Put on keyboard'}
+          </Button>
+          <Button small tone="ghost" onClick={() => void open()}>{armed === 'open' ? 'Replace editor frames?' : 'Open in editor'}</Button>
+          <Button small tone={armed === 'delete' ? 'danger' : 'ghost'} onClick={remove} title="Delete from this list (the keyboard is not changed)">
+            {armed === 'delete' ? 'Delete for good?' : 'Delete'}
+          </Button>
+        </div>
+      </div>
+    </li>
+  );
+}
+
+export function ScreenLibrary(p: {
+  /** The editor's frames now, to save them without uploading. */
+  editor: { frames: readonly SavedFrame[]; repeat: number; dither: boolean };
+  onSave: () => void;
+  onOpen: (frames: SavedFrame[], anim: SavedAnim) => void;
+}) {
+  const lib = useLibrary();
+  const { conn, busy } = useDevice();
+  const canUpload = conn.kind === 'connected' && conn.hasLcd && !busy;
+  useEffect(() => { void loadLibrary(); }, []);
+
+  const editorHash = p.editor.frames.length ? framesHash(p.editor.frames, p.editor.repeat) : null;
+  const editorSaved = !!editorHash && lib.list.some((a) => a.hash === editorHash && a.dither === p.editor.dither);
+
+  return (
+    <Panel
+      title="Uploaded animations"
+      className="screen-library"
+      actions={
+        <Button small onClick={p.onSave} disabled={!p.editor.frames.length || editorSaved} icon={<Icon name="save" size={14} />} title="Keep the editor's animation in this list without uploading it">
+          {editorSaved ? 'Editor frames saved' : 'Save editor frames'}
+        </Button>
+      }
+    >
+      <p className="hint">
+        The keyboard holds one animation at a time. Each one you upload is kept here, in this browser, so you can put it
+        back on the keyboard later.
+      </p>
+      {lib.loaded && lib.list.length === 0 ? (
+        <div className="empty"><span>Nothing uploaded yet. Upload an animation, or save the editor's frames, and it shows up here.</span></div>
+      ) : (
+        <ul className="anim-list">
+          {lib.list.map((a) => (
+            <Card key={a.id} anim={a} on={a.id === lib.onKeyboard} canUpload={canUpload} demo={conn.kind === 'connected' && conn.demo} editorHash={editorSaved ? null : editorHash} onOpen={p.onOpen} />
+          ))}
+        </ul>
+      )}
+    </Panel>
+  );
+}

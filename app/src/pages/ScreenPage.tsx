@@ -9,10 +9,15 @@ import { device, useDevice } from '../lib/device.ts';
 import { LCD, blankFrame, buildBlob, clampDelay, decodeFile, exportGif, frameId, quantize565, screen, useScreen } from '../lib/lcd.ts';
 import type { Fit, Frame } from '../lib/lcd.ts';
 import { formatDuration, loopMs, maxRepeats, repeated, uploadPages, uploadSeconds } from '../lib/screenLoop.ts';
+import { saveAnimation, setOnKeyboard } from '../lib/screenLibrary.ts';
+import type { SavedAnim, SavedFrame } from '../lib/screenLibrary.ts';
+import { ScreenLibrary } from '../components/ScreenLibrary.tsx';
 import { editUi, useStore } from '../lib/store.ts';
 
 // Kept for the session, like the frames themselves.
 let rememberedRepeat = 1;
+/** Name for the library: the last imported file, or the saved animation that was opened. */
+let rememberedName = '';
 
 type DrawTool = 'brush' | 'erase' | 'text';
 const SIZES = { S: 2, M: 5, L: 10 } as const;
@@ -52,6 +57,7 @@ export function ScreenPage() {
   const [playIdx, setPlayIdx] = useState(0);
   const [loading, setLoading] = useState(false);
   const [repeat, setRepeat] = useState(rememberedRepeat);
+  const [animName, setAnimName] = useState(rememberedName);
   const history = useRef<{ id: string; rgba: Uint8ClampedArray }[]>([]);
   const editor = useRef<HTMLCanvasElement>(null);
   const preview = useRef<HTMLCanvasElement>(null);
@@ -79,6 +85,8 @@ export function ScreenPage() {
   const importFiles = async (files: FileList | null) => {
     if (!files?.length) return;
     setLoading(true);
+    // Into an empty editor, the file's name becomes the animation's name in the library.
+    if (!st.frames.length) { rememberedName = files[0].name.replace(/\.[^.]+$/, '').slice(0, 40); setAnimName(rememberedName); }
     try {
       let added: Frame[] = [];
       for (const f of Array.from(files)) {
@@ -173,14 +181,28 @@ export function ScreenPage() {
   const sentFrames = reps > 1 ? repeated(st.frames, reps) : st.frames;
   const totalPages = uploadPages(sentFrames.length);
   const changeRepeat = (v: number) => { rememberedRepeat = v; setRepeat(v); };
+  const demo = conn.kind === 'connected' && conn.demo;
+  const keep = (uploaded: boolean) =>
+    saveAnimation({ name: animName || `Animation ${new Date().toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}`, frames: st.frames, repeat: reps, dither: st.dither, uploaded });
   const upload = async () => {
     try {
       if (!okToSend('screen')) return;
       const blob = buildBlob(sentFrames, st.dither);
-      await uploadScreen(blob);
+      if (!(await uploadScreen(blob))) return;
+      // Every upload goes in the list below, so it can go back on the keyboard later.
+      const id = await keep(true);
+      if (!demo) setOnKeyboard(id);
     } catch (e) {
       device.log('error', (e as Error).message);
     }
+  };
+  const openSaved = (frames: SavedFrame[], anim: SavedAnim) => {
+    screen.set({ frames: frames.map((f) => ({ id: frameId(), rgba: new Uint8ClampedArray(f.rgba), delay: f.delay })), current: 0, dither: anim.dither });
+    changeRepeat(anim.repeat);
+    rememberedName = anim.name;
+    setAnimName(anim.name);
+    history.current = [];
+    device.log('ok', `Opened "${anim.name}" in the editor.`);
   };
   const saveGif = () => {
     const bytes = exportGif(st.frames, st.dither);
@@ -282,6 +304,12 @@ export function ScreenPage() {
         ) : (
           <Empty>Import a GIF, PNG or JPG, or add a blank frame to draw on.</Empty>
         )}
+
+        <ScreenLibrary
+          editor={{ frames: st.frames, repeat: reps, dither: st.dither }}
+          onSave={() => { void keep(false); }}
+          onOpen={openSaved}
+        />
       </div>
 
       <aside className="col-side">

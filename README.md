@@ -73,7 +73,7 @@ send half of it, but nothing works reliably until the maker's app is closed.
 | Per-key colors | To-scale keyboard: brush, eraser, eyedropper, marquee select, zones, gradients across a selection; read the colors back from the keyboard; live preview on the keyboard before saving |
 | Real-time | Layered effects computed here and streamed to the keyboard (starlight, breathing, rainbow wave, …) on chosen keys; **Follow OpenRGB**: the keyboard takes its colours from one of your OpenRGB devices, so it joins OpenRGB's lighting (needs the [bridge](bridge/README.md)) |
 | Music | Turns shared system audio or the microphone into rhythm or amplitude lighting |
-| Screen | 135 × 240 display: import GIF/PNG/JPG, frame editor (brush, eraser, text, grid, undo), per-frame delays, RGB565 preview, export GIF, upload; clock sync. Short animations can play several times per loop, so the screen's black moment at each restart comes less often |
+| Screen | 135 × 240 display: import GIF/PNG/JPG, frame editor (brush, eraser, text, grid, undo), per-frame delays, RGB565 preview, export GIF, upload; clock sync. Short animations can play several times per loop, so the screen's black moment at each restart comes less often. "Uploaded animations" keeps every upload in this browser so any of them can go back on the keyboard |
 | Key mapping | Main and Fn layers: keys, shortcuts, Windows actions, media, mouse, macros, multi-key, disable |
 | Macros | Record keys and mouse buttons with real, fixed or no delays; step editor; text to macro; memory meter |
 | Settings | Key response time, Fn Momentary / Toggle, Win / Alt+Tab / Alt+F4 locks, sleep time, clock; **OpenRGB**: show the keyboard's colours on your other RGB devices and give them back (needs the [bridge](bridge/README.md)) |
@@ -128,6 +128,7 @@ a passive hook while it ran). "Not sent" means the app builds the packets but th
 | Real-time lighting (streamed effects) | Pass | **Pass** | `04 20` frames read back exactly; about 14 frames a second at most (70 ms each) |
 | Music rhythm / amplitude | Pass | Pass (stream) | Same `04 20` stream; audio from shared system audio or the microphone |
 | Screen: import GIF/PNG/JPG, frame editor, delays, export GIF | Pass | — | All in the browser |
+| Screen: "Uploaded animations" list (save, rename, put back, open in editor, delete) | Pass | [unverified] | Stored in this browser (IndexedDB); checked in Demo mode by `design/tools/check-screen-library.mjs` |
 | Screen: upload to the keyboard | Pass | **Pass** | `04 72` + 4 KiB pages, byte-for-byte the maker's upload of the same frames (captured); every page answered; the test picture showed on the screen the right way up. Replaces the animation on the screen |
 | Clock sync | Pass | **Pass** (acked) | Same bytes the maker's app sends at every start; the time on the screen wasn't looked at |
 | Key mapping: main layer | Pass | **Pass** (acked) | `04 11`; key, key + modifiers, disabled and default match the maker's packets. Mouse, media, macro and multi-key entries [unverified] |
