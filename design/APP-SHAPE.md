@@ -49,19 +49,40 @@ clock in a worker, so a minimized window should keep them going. I have not meas
 
 ## How to install it
 
-1. In `app/`, run `npm run build`. Do this once, and again after each update.
-2. In `bridge/`, run `npm start` (or run `node bridge/server.ts` from the ea75-studio folder).
-3. Open **http://127.0.0.1:5176** in Chrome or Edge.
-4. Click the install button at the right of the address bar. The exact menu wording differs between Chrome and Edge
-   [unverified].
-5. In the new window, click **Connect** and pick the keyboard once. 127.0.0.1:5176 is a different address from
-   localhost:5175, so the browser asks again.
+Run `powershell -ExecutionPolicy Bypass -File deploy\install.ps1` from the ea75-studio folder. It:
 
-After that the window opens by itself. Start the bridge only when you want OpenRGB, or to load a new build.
+1. builds the app (`npm run build`; `-NoBuild` skips this);
+2. copies `app/dist` without source maps, plus the bridge's four files, to `%LOCALAPPDATA%\Programs\EA75 Studio`
+   (about 1.2 MB);
+3. registers a logon task, "EA75 Studio bridge", that runs
+   `conhost.exe --headless node server.ts --port 5176 --app <installed app>`:
+   - there is no console window;
+   - it runs for this user only, without admin rights;
+   - it has no time limit, and only one copy runs at a time;
+4. adds "EA75 Studio" to the Start menu: Chrome with `--app=http://127.0.0.1:5176/` and the app's icon;
+5. waits until the bridge serves the installed page.
 
-## Not done, needs your OK
+Rerun it to update. Before replacing the copy, it asks the running bridge to give back any OpenRGB device it changed.
 
-- **Starting the bridge at login** (a Startup shortcut or a scheduled task). It changes a Windows setting, so I left
-  it out.
+`deploy\uninstall.ps1` removes the task, the shortcut and the folder. Chrome keeps its own data for the address until
+you clear it there: the offline copy and the keyboard permission.
+
+The Start menu entry already opens a Chrome app window, so the "install" click in the address bar is no longer
+needed. It still works and gives the same window.
+
+## Checked after installing (`design/tools/check-installed.mjs`, fresh Chrome profile)
+
+- The page came from the installed bridge (`data-served-by="ea75-bridge"`).
+- The offline worker is active and controls the page. Chrome reports no installability errors.
+- Settings connected to your real OpenRGB and listed the Viper Ultimate, the Mouse Dock and the ASRock.
+- Real-time offered "Follow an OpenRGB device".
+- Only reads were made, then the check disconnected. There were no console errors.
+- Task Scheduler shows the task running. The node process's parent is `conhost --headless`, and no window opened.
+- **Not checked:**
+  - The task starting by itself at the next logon [unverified].
+  - Opening the window from the Start menu entry by hand [unverified]. The check opened the same address in Chrome.
+
+## Not done
+
 - **A tray app (Electron).** Only worth it if you want lighting effects to keep running with every window closed.
   Before adding it I would list the packages, their licences and their sizes.

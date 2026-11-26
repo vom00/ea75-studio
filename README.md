@@ -26,15 +26,40 @@ against a simulated keyboard and sends nothing.
 
 For a fixed build instead of the dev server: `npm run build`, then `npm run preview` (same address).
 
-**As an app on this PC.** You can install the app as its own window:
+### As an app on this PC
 
-1. Run `npm run build` in `app/`.
-2. Run `npm start` in `bridge/`.
-3. Open **http://127.0.0.1:5176** and click the install button in the address bar.
+From the ea75-studio folder:
 
-After that the window opens from the Start menu, even with nothing running. Chrome asks for the keyboard once more
-there, because it is a different address. [design/APP-SHAPE.md](design/APP-SHAPE.md) explains why this was chosen
-over Electron or Tauri.
+```powershell
+powershell -ExecutionPolicy Bypass -File deploy\install.ps1
+```
+
+It builds the app and copies it, with the bridge, to `%LOCALAPPDATA%\Programs\EA75 Studio`. It also adds two things:
+
+- **A logon task, "EA75 Studio bridge".** It starts the bridge with no window on http://127.0.0.1:5176, for you
+  only, without admin rights.
+- **A Start menu entry, "EA75 Studio".** It opens the app in its own Chrome window.
+
+Run the same command again after a change to update the installed copy. To remove all of it:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File deploy\uninstall.ps1
+```
+
+The first time, click **Connect** and pick the keyboard. Chrome asks again here because 127.0.0.1:5176 is a different
+address from the dev server. [design/APP-SHAPE.md](design/APP-SHAPE.md) explains why this was chosen over Electron
+or Tauri.
+
+The test scripts in `design/tools/` start their own bridge on port 5176. Stop the installed one first, and start it
+again afterwards:
+
+```powershell
+Stop-ScheduledTask 'EA75 Studio bridge'
+```
+
+```powershell
+Start-ScheduledTask 'EA75 Studio bridge'
+```
 
 **Close the maker's app first.** It polls the keyboard's colors several times a second, and the keyboard has a single
 reply buffer, so with both open each app can get the other's replies. This app then stops the command rather than

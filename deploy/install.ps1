@@ -1,0 +1,85 @@
+# Installs EA75 Studio on this PC for the current Windows user:
+#   - a copy of the built app and the bridge in %LOCALAPPDATA%\Programs\EA75 Studio
+#   - a logon task, "EA75 Studio bridge", that starts the bridge with no window on http://127.0.0.1:5176
+#   - a Start menu entry, "EA75 Studio", that opens the app in its own Chrome window
+# Run it again after changes to update the installed copy. deploy\uninstall.ps1 removes all three.
+#   powershell -ExecutionPolicy Bypass -File deploy\install.ps1 [-NoBuild]
+param([switch]$NoBuild)
+$ErrorActionPreference = 'Stop'
+
+$repo = Split-Path -Parent $PSScriptRoot
+$dest = Join-Path $env:LOCALAPPDATA 'Programs\EA75 Studio'
+$taskName = 'EA75 Studio bridge'
+$port = 5176
+$base = "http://127.0.0.1:$port"
+$user = "$env:USERDOMAIN\$env:USERNAME"
+
+$node = (Get-Command node -ErrorAction Stop).Source
+$nodeMajor = [int]((& $node --version).TrimStart('v').Split('.')[0])
+if ($nodeMajor -lt 24) { throw "The bridge needs Node.js 24 or newer; found $(& $node --version)." }
+$chrome = @(
+  "$env:ProgramFiles\Google\Chrome\Application\chrome.exe",
+  "${env:ProgramFiles(x86)}\Google\Chrome\Application\chrome.exe",
+  "$env:LOCALAPPDATA\Google\Chrome\Application\chrome.exe"
+) | Where-Object { Test-Path $_ } | Select-Object -First 1
+if (-not $chrome) { throw 'Google Chrome was not found. The app needs Chrome (or Edge) for WebHID.' }
+
+# 1. Build the app.
+if (-not $NoBuild) {
+  Push-Location (Join-Path $repo 'app')
+  try { npm run build; if ($LASTEXITCODE) { throw 'The app build failed.' } } finally { Pop-Location }
+}
+if (-not (Test-Path (Join-Path $repo 'app\dist\index.html'))) { throw 'app\dist is missing; build the app first.' }
+
+# 2. Stop an installed bridge that is running: first it gives back any OpenRGB device it changed.
+try { Invoke-RestMethod -Method Post -Uri "$base/api/openrgb/give-back" -ContentType 'application/json' -Body '{}' -TimeoutSec 5 | Out-Null } catch { }
+if (Get-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue) { Stop-ScheduledTask -TaskName $taskName }
+Get-CimInstance Win32_Process -Filter "Name='node.exe'" |
+  Where-Object { $_.CommandLine -like "*$dest*server.ts*" } |
+  ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
+
+# 3. Copy the app (without source maps) and the bridge.
+New-Item -ItemType Directory -Force $dest | Out-Null
+foreach ($d in 'app', 'bridge') { $p = Join-Path $dest $d; if (Test-Path $p) { Remove-Item -Recurse -Force $p } }
+Copy-Item -Recurse (Join-Path $repo 'app\dist') (Join-Path $dest 'app')
+Get-ChildItem (Join-Path $dest 'app') -Recurse -Filter *.map | Remove-Item -Force
+New-Item -ItemType Directory (Join-Path $dest 'bridge') | Out-Null
+foreach ($f in 'server.ts', 'codec.ts', 'openrgb.ts', 'package.json') { Copy-Item (Join-Path $repo "bridge\$f") (Join-Path $dest 'bridge') }
+Copy-Item (Join-Path $PSScriptRoot 'ea75.ico') $dest -Force
+$commit = (git -C $repo rev-parse --short HEAD 2>$null)
+"EA75 Studio $commit, installed $(Get-Date -Format s)" | Set-Content -Encoding utf8 (Join-Path $dest 'version.txt')
+
+# 4. The logon task. conhost --headless runs the bridge without a console window.
+$conhost = Join-Path $env:SystemRoot 'System32\conhost.exe'
+$arguments = "--headless `"$node`" `"$dest\bridge\server.ts`" --port $port --app `"$dest\app`""
+$task = @{
+  TaskName    = $taskName
+  Description = "Starts EA75 Studio's bridge at logon, with no window, on $base (127.0.0.1 only). It serves the installed app and relays OpenRGB requests for it. Installed by $repo\deploy\install.ps1; removed by deploy\uninstall.ps1."
+  Action      = New-ScheduledTaskAction -Execute $conhost -Argument $arguments -WorkingDirectory "$dest\bridge"
+  Trigger     = New-ScheduledTaskTrigger -AtLogOn -User $user
+  Settings    = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew
+  Principal   = New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Limited
+}
+Register-ScheduledTask @task -Force | Out-Null
+Start-ScheduledTask -TaskName $taskName
+
+# 5. The Start menu entry: the app in its own Chrome window.
+$lnk = Join-Path ([Environment]::GetFolderPath('Programs')) 'EA75 Studio.lnk'
+$shell = New-Object -ComObject WScript.Shell
+$s = $shell.CreateShortcut($lnk)
+$s.TargetPath = $chrome
+$s.Arguments = "--app=$base/"
+$s.IconLocation = "$dest\ea75.ico,0"
+$s.Description = 'EA75 Studio: configurator for the EPOMAKER x AULA EA75 Max'
+$s.WorkingDirectory = $dest
+$s.Save()
+
+# 6. Check that the bridge came up and serves the app.
+$ok = $false
+for ($i = 0; $i -lt 40 -and -not $ok; $i++) {
+  try { $ok = (Invoke-WebRequest -UseBasicParsing "$base/" -TimeoutSec 2).Content -match 'data-served-by="ea75-bridge"' } catch { Start-Sleep -Milliseconds 250 }
+}
+if (-not $ok) { throw "The bridge did not answer on $base. See Task Scheduler, task '$taskName'." }
+"Installed EA75 Studio $commit in $dest"
+"Bridge running on $base (logon task '$taskName')"
+"Start menu: EA75 Studio"

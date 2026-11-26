@@ -159,6 +159,22 @@ the other way. This is the direction the brief asked for.
   - It runs only while the Real-time page is open, like every streamed effect here.
   - It needs the bridge and OpenRGB's SDK server running.
 
+## (d) Status: installed on this PC
+
+- **How:** `deploy\install.ps1`, as described in [APP-SHAPE.md](APP-SHAPE.md):
+  - a copy in `%LOCALAPPDATA%\Programs\EA75 Studio`;
+  - a logon task that runs the bridge with no window on 127.0.0.1:5176;
+  - a Start menu entry, "EA75 Studio".
+  `deploy\uninstall.ps1` removes all three.
+- **Checked:** `check-installed.mjs` passed:
+  - the page is served by the bridge and works offline, with no installability errors;
+  - Settings and Real-time reach your real OpenRGB, and only reads were made;
+  - there were no console errors.
+- **Not verified:**
+  - The task starting at the next logon [unverified].
+  - Follow OpenRGB after a restart. OpenRGB's logon task starts it without `--server`, so the SDK server is off
+    until it is turned on again [unverified until the next restart].
+
 ## (a) A 3D keyboard preview, loaded only when asked for
 
 **What you get.** A "3D" switch on the Effects and Per-key pages. When it is on, the stage shows the keyboard
@@ -250,5 +266,5 @@ the real OpenRGB.
 1. (a) is done (see Status above).
 2. (b) B1 is built. It is tested against the fake server and has read from the real OpenRGB. Still to do: a real
    show, which first needs the Effects plugin paused.
-3. B2 only if you ask for it after B1. With your Effects plugin running, B2 (the keyboard follows OpenRGB) looks
-   more useful than B1 [unverified].
+3. B2 (the keyboard follows OpenRGB) is built; see (c). It suits your Effects plugin setup better than B1.
+4. Installed as an app on this PC; see (d).

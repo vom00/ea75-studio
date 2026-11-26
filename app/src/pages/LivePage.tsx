@@ -105,7 +105,7 @@ export function LivePage() {
           actions={<Button small onClick={addLayer} icon={<Icon name="plus" size={14} />}>{selection.length ? `Add (${selection.length} keys)` : 'Add (all keys)'}</Button>}
         >
           {following && <p className="hint">Paused while the keyboard follows OpenRGB.</p>}
-          {live.layers.length === 0 && <Empty>Add a layer, choose an effect, and press <b>Run on keyboard</b>.</Empty>}
+          {live.layers.length === 0 && <Empty><span>Add a layer, choose an effect, and press <b>Run on keyboard</b>.</span></Empty>}
           <AnimatePresence initial={false}>
             {live.layers.map((l, i) => {
               const def = LIVE_EFFECTS.find((e) => e.id === l.effect)!;
