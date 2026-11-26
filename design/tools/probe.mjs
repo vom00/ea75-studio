@@ -17,7 +17,7 @@ for (const w of [1024, 1440]) {
     const label = [...document.querySelectorAll('.kb-label')].map(t => t.getBoundingClientRect().height);
     const small = [...document.querySelectorAll('.kb-label.is-small')].map(t => t.getBoundingClientRect().height);
     // Brightness slider: time 30 value changes (each redraws the wheel canvas).
-    const s = document.querySelector('input[aria-label="Brightness"]');
+    const s = document.querySelector('input[aria-label="Shade"]');
     const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
     const times = [];
     for (let i = 0; i < 30; i++) {

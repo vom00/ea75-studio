@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Keyboard } from '../components/Keyboard.tsx';
 import { ColorPicker } from '../components/ColorPicker.tsx';
 import { GradientEditor } from '../components/GradientEditor.tsx';
+import { ThemePanel } from '../components/ThemePanel.tsx';
 import { Button, DirtyDot, PageHead, Panel, Slider, TextInput, Toggle } from '../components/ui.tsx';
 import { Icon } from '../components/icons.tsx';
 import { applyPerKey, perKeyMap, readColors } from '../lib/actions.ts';
@@ -30,7 +31,9 @@ export function PerKeyPage() {
   const stream = useStream();
   const stroke = useRef(0);
   const [presetName, setPresetName] = useState('');
-  const colors = useMemo(() => perKeyMap(perKey.colors), [perKey.colors]);
+  // A theme being tried out shows on the drawing (and on the keyboard with the preview on) until applied or discarded.
+  const [themePreview, setThemePreview] = useState<Record<string, string> | null>(null);
+  const colors = useMemo(() => perKeyMap(themePreview ?? perKey.colors), [themePreview, perKey.colors]);
   const targets = ui.selection.length ? ui.selection : ALL;
 
   // Live preview: push the edited colors to the keyboard as a stream frame (not stored until Apply).
@@ -124,7 +127,8 @@ export function PerKeyPage() {
         <div className="stage">
           <Keyboard
             colors={colors}
-            tool={ui.tool}
+            tool={themePreview ? 'none' : ui.tool}
+            brushColor={ui.color}
             selection={ui.selection}
             onPaint={paint}
             onStrokeEnd={() => { stroke.current++; endGroup(); pushRecent(ui.color); }}
@@ -132,8 +136,24 @@ export function PerKeyPage() {
             onSelect={select}
             label="Per-key color editor"
           />
-          {stream.on && <p className="stage-note live"><span className="live-dot" /> Showing on the keyboard. Turn the preview off to go back to its saved lighting.</p>}
+          {/* One line always, so the panels below never move when it changes. */}
+          {themePreview ? (
+            <p className="stage-note live">Theme preview, not applied yet. Painting comes back after Apply or Discard.</p>
+          ) : stream.on ? (
+            <p className="stage-note live"><span className="live-dot" /> Showing on the keyboard. Turn the preview off to go back to its saved lighting.</p>
+          ) : (
+            <p className="stage-note">Drag to paint. Arrow keys move between keys; Enter paints the focused one.</p>
+          )}
         </div>
+
+        <ThemePanel
+          current={perKey.colors}
+          selection={ui.selection}
+          brush={ui.color}
+          onBrush={(hex) => editUi({ color: hex })}
+          onPreview={setThemePreview}
+          onApply={(c) => { editDoc((d) => ({ ...d, perKey: { ...d.perKey, colors: c } })); endGroup(); }}
+        />
 
         <Panel title="Select">
           <div className="chip-row">

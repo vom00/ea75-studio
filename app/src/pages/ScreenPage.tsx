@@ -25,7 +25,7 @@ function Thumb({ f, on, index, onClick }: { f: Frame; on: boolean; index: number
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => { paintTo(ref.current, f.rgba); }, [f.rgba]);
   return (
-    <button type="button" className={`thumb${on ? ' is-on' : ''}`} onClick={onClick} aria-label={`Frame ${index + 1}`}>
+    <button type="button" className={`thumb${on ? ' is-on' : ''}`} onClick={onClick} aria-pressed={on} aria-label={`Frame ${index + 1}, ${f.delay} ms`}>
       <canvas ref={ref} width={LCD.W} height={LCD.H} />
       <span className="thumb-n mono">{index + 1}</span>
       <span className="thumb-d mono">{f.delay}ms</span>
@@ -198,7 +198,7 @@ export function ScreenPage() {
           }
         />
 
-        <div className="frames-strip" role="listbox" aria-label="Frames">
+        <div className="frames-strip" role="group" aria-label="Frames">
           {st.frames.map((f, i) => <Thumb key={f.id} f={f} index={i} on={i === st.current} onClick={() => screen.set({ current: i })} />)}
           <button type="button" className="thumb thumb-add" onClick={() => file.current?.click()} disabled={room <= 0 || loading}>
             <Icon name="image" size={22} />

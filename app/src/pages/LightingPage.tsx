@@ -22,6 +22,8 @@ export function LightingPage() {
   const caps = effect.caps;
   const dirty = isDirty(lib, 'lighting', s);
   const [presetName, setPresetName] = useState('');
+  // The preview loops forever, so it gets a pause control; with reduced motion it starts paused on one frame.
+  const [paused, setPaused] = useState(() => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   const set = (patch: Partial<LightingSettings>, group?: string) =>
     editDoc((d) => ({ ...d, lighting: { ...d.lighting, ...patch } }), group);
@@ -56,8 +58,11 @@ export function LightingPage() {
           }
         />
         <div className="stage">
-          <Keyboard animate={(t) => renderOnboard(s, t)} tool="none" onTap={(led) => hits.set(led, performance.now())} label={`Preview of ${effect.name}`} />
-          {effect.reactive && <p className="stage-note">This effect reacts to key presses. Type, or click keys above, to see it.</p>}
+          <Keyboard animate={(t) => renderOnboard(s, t)} paused={paused} tool="none" onTap={(led) => hits.set(led, performance.now())} label={`Preview of ${effect.name}`} />
+          <div className="stage-foot">
+            <p className="stage-note">{effect.reactive ? "This effect reacts to key presses. Type, or click keys above, to see it." : "Preview of the effect, approximate."}</p>
+            <Button tone="ghost" small onClick={() => setPaused(!paused)} pressed={paused}>{paused ? "Play preview" : "Pause preview"}</Button>
+          </div>
         </div>
 
         <Panel title="Effect">

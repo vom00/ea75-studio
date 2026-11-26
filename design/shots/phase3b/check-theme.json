@@ -1,0 +1,62 @@
+{
+ "before": {
+  "info": "Nothing selected · 0/80 keys colored",
+  "lit": 0,
+  "distinct": 0
+ },
+ "previewRed": {
+  "info": "Nothing selected · 0/80 keys colored",
+  "lit": 80,
+  "distinct": 12,
+  "stageNote": "Theme preview, not applied yet. Painting comes back after Apply or Discard.",
+  "panelMoved": 0
+ },
+ "shuffleChanged": 75,
+ "layout Row gradient": {
+  "lit": 80,
+  "distinct": 12
+ },
+ "layout Column gradient": {
+  "lit": 80,
+  "distinct": 12
+ },
+ "layout Zones": {
+  "lit": 80,
+  "distinct": 12
+ },
+ "layout Mixed": {
+  "lit": 80,
+  "distinct": 12
+ },
+ "applied": {
+  "info": "Nothing selected · 80/80 keys colored",
+  "status": "Theme on 80 keys. Ctrl+Z takes it back; Send to keyboard keeps it.",
+  "stageNote": "Drag to paint. Arrow keys move between keys; Enter paints the focused one."
+ },
+ "afterUndo": {
+  "info": "Nothing selected · 0/80 keys colored"
+ },
+ "custom": {
+  "pressed": "true",
+  "saved": 1
+ },
+ "matchEmpty": "Load a GIF or picture on the Screen page, then its colours can go on the keys.Open Screen",
+ "matchSourceKept": "true",
+ "matched": {
+  "swatches": 16,
+  "lit": 80,
+  "distinct": 16
+ },
+ "editing": "true",
+ "offer": {
+  "shown": 1,
+  "swatchesStill": 16
+ },
+ "rematched": {
+  "swatches": 16,
+  "offer": 0
+ },
+ "axe": [],
+ "axeThemeSource": [],
+ "errors": []
+}

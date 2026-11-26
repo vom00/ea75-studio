@@ -1,5 +1,5 @@
 // HSV wheel + value slider, hex/RGB entry, screen eyedropper, recent colors and saved palettes.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { hexToRgb, hsvToRgb, rgbToHex, rgbToHsv } from '../lib/color.ts';
@@ -9,6 +9,7 @@ import { IconButton } from './ui.tsx';
 import { Icon } from './icons.tsx';
 
 const SIZE = 196;
+const RECENT_SLOTS = 8;
 
 interface EyeDropperCtor { new (): { open(): Promise<{ sRGBHex: string }> } }
 const EyeDropper = (globalThis as unknown as { EyeDropper?: EyeDropperCtor }).EyeDropper;
@@ -20,6 +21,8 @@ export function ColorPicker(p: { value: string; onChange: (hex: string) => void;
   const recent = useStore((s) => s.lib.recent);
   const palettes = useStore((s) => s.lib.palettes);
   const [editing, setEditing] = useState<string | null>(null);
+  const hexHelpId = useId();
+  const hexBad = hexDraft.trim() !== '' && !hexToRgb(hexDraft) && hexDraft.toLowerCase() !== p.value.toLowerCase();
 
   // Follow outside changes without losing hue at s=0 / v=0.
   useEffect(() => {
@@ -34,7 +37,8 @@ export function ColorPicker(p: { value: string; onChange: (hex: string) => void;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [p.value]);
 
-  // Draw the hue/saturation disc at the current value.
+  // Draw the hue/saturation disc once, at full value. Shade is a black layer over it at opacity 1 - v, which is the
+  // same colour (HSV value scales R, G and B), so dragging the shade rail never redraws pixels.
   useEffect(() => {
     const c = canvas.current;
     if (!c) return;
@@ -51,13 +55,13 @@ export function ColorPicker(p: { value: string; onChange: (hex: string) => void;
         const i = (y * n + x) * 4;
         if (d > r0) continue;
         const h = ((Math.atan2(dy, dx) * 180) / Math.PI + 360) % 360;
-        const rgb = hsvToRgb({ h, s: Math.min(1, d / r0), v: Math.max(0.12, hsv.v) });
+        const rgb = hsvToRgb({ h, s: Math.min(1, d / r0), v: 1 });
         img.data[i] = rgb.r; img.data[i + 1] = rgb.g; img.data[i + 2] = rgb.b;
         img.data[i + 3] = d > r0 - 1 ? Math.round((r0 - d) * 255) : 255;
       }
     }
     g.putImageData(img, 0, 0);
-  }, [hsv.v]);
+  }, []);
 
   const emit = (n: HSV) => {
     setHsv(n);
@@ -128,12 +132,14 @@ export function ColorPicker(p: { value: string; onChange: (hex: string) => void;
           }}
         >
           <canvas ref={canvas} style={{ width: SIZE, height: SIZE }} />
+          <span className="wheel-shade" style={{ opacity: 1 - Math.max(0.12, hsv.v) }} aria-hidden />
           <span className="wheel-marker" style={{ left: mx, top: my, background: p.value }} />
         </div>
         <div className="value-rail">
           <input
             type="range"
-            aria-label="Brightness"
+            aria-label="Shade"
+            title="Shade: how light or dark the colour is"
             className="value-slider"
             min={0}
             max={100}
@@ -148,8 +154,10 @@ export function ColorPicker(p: { value: string; onChange: (hex: string) => void;
       <div className="picker-entry">
         <span className="swatch-lg" style={{ background: p.value }} />
         <input
-          className="input mono hex"
+          className={`input mono hex${hexBad ? ' is-invalid' : ''}`}
           aria-label="Hex color"
+          aria-invalid={hexBad}
+          aria-describedby={hexBad ? hexHelpId : undefined}
           value={hexDraft}
           spellCheck={false}
           onChange={(e) => {
@@ -170,16 +178,21 @@ export function ColorPicker(p: { value: string; onChange: (hex: string) => void;
         </IconButton>
       </div>
 
-      {recent.length > 0 && (
-        <div className="swatch-block">
-          <span className="field-label">Recent</span>
-          <div className="swatches">
-            {recent.map((c) => (
-              <button key={c} type="button" className={`swatch${c === p.value.toLowerCase() ? ' is-on' : ''}`} style={{ background: c }} title={c} onClick={() => p.onChange(c)} />
-            ))}
-          </div>
+      {hexBad && <p className="field-error" id={hexHelpId}>Use 6 hex digits, like #22d3ee.</p>}
+
+      {/* Eight fixed slots, empty ones drawn as outlines, so the panel never moves when a colour is added. */}
+      <div className="swatch-block">
+        <span className="field-label">Recent</span>
+        <div className="swatches">
+          {Array.from({ length: RECENT_SLOTS }, (_, i) => recent[i]).map((c, i) =>
+            c ? (
+              <button key={c} type="button" className={`swatch${c === p.value.toLowerCase() ? ' is-on' : ''}`} style={{ background: c }} title={c} aria-label={`Recent colour ${c}`} onClick={() => p.onChange(c)} />
+            ) : (
+              <span key={`empty-${i}`} className="swatch is-empty" aria-hidden />
+            ),
+          )}
         </div>
-      )}
+      </div>
 
       <div className="swatch-block">
         <div className="field-row">
@@ -208,6 +221,7 @@ export function ColorPicker(p: { value: string; onChange: (hex: string) => void;
                 )}
                 <div className="palette-tools">
                   <button type="button" className="link-btn" onClick={() => addToPalette(pal.id)} title="Add the current color">Add</button>
+                  <button type="button" className="link-btn" onClick={() => setEditing(pal.id)}>Rename</button>
                   <button
                     type="button"
                     className="link-btn danger"
@@ -225,8 +239,10 @@ export function ColorPicker(p: { value: string; onChange: (hex: string) => void;
                     type="button"
                     className={`swatch${c.toLowerCase() === p.value.toLowerCase() ? ' is-on' : ''}`}
                     style={{ background: c }}
-                    title={`${c} (right-click to remove)`}
+                    title={`${c} (Delete key or right-click removes it)`}
+                    aria-label={`${pal.name} colour ${c}`}
                     onClick={() => { p.onChange(c); pushRecent(c); }}
+                    onKeyDown={(e) => { if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); removeFromPalette(pal.id, c); } }}
                     onContextMenu={(e) => { e.preventDefault(); removeFromPalette(pal.id, c); }}
                   />
                 ))}

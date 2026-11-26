@@ -7,7 +7,7 @@ type Tone = 'default' | 'primary' | 'ghost' | 'danger';
 
 export function Button(p: {
   children: ReactNode; onClick?: () => void; tone?: Tone; disabled?: boolean; title?: string; small?: boolean;
-  type?: 'button' | 'submit'; active?: boolean; icon?: ReactNode;
+  type?: 'button' | 'submit'; active?: boolean; icon?: ReactNode; pressed?: boolean;
 }) {
   return (
     <motion.button
@@ -16,7 +16,8 @@ export function Button(p: {
       onClick={p.onClick}
       disabled={p.disabled}
       title={p.title}
-      whileTap={p.disabled ? undefined : { scale: 0.96 }}
+      aria-pressed={p.pressed}
+      whileTap={p.disabled ? undefined : { scale: 0.97 }}
       transition={{ type: 'spring', stiffness: 600, damping: 30 }}
     >
       {p.icon}
@@ -34,7 +35,7 @@ export function IconButton(p: { label: string; onClick?: () => void; children: R
       title={p.label}
       onClick={p.onClick}
       disabled={p.disabled}
-      whileTap={p.disabled ? undefined : { scale: 0.9 }}
+      whileTap={p.disabled ? undefined : { scale: 0.97 }}
     >
       {p.children}
     </motion.button>

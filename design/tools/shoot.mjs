@@ -54,6 +54,8 @@ for (const [w, h] of WIDTHS) {
     await page.screenshot({ path: join(out, `${id}-${w}.png`), fullPage: true });
     if (w === 1440) {
       await page.addScriptTag({ content: AXE });
+      // Contrast is only meaningful once entrances and toasts have finished fading in (endless loops excepted).
+      await page.waitForFunction(() => document.getAnimations().every(a => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity), null, { timeout: 5000 }).catch(() => {});
       const res = await page.evaluate(async () => {
         const r = await window.axe.run(document, { resultTypes: ['violations'] });
         return r.violations.map(v => ({ id: v.id, impact: v.impact, help: v.help, n: v.nodes.length,

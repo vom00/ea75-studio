@@ -1,0 +1,105 @@
+{
+  "base": "http://localhost:5175/",
+  "widths": [
+    1024,
+    1440
+  ],
+  "pages": {
+    "effects": {
+      "axe": []
+    },
+    "perkey": {
+      "axe": []
+    },
+    "realtime": {
+      "axe": []
+    },
+    "music": {
+      "axe": []
+    },
+    "screen": {
+      "axe": []
+    },
+    "keys": {
+      "axe": []
+    },
+    "macros": {
+      "axe": []
+    },
+    "settings": {
+      "axe": []
+    },
+    "profiles": {
+      "axe": []
+    }
+  },
+  "checks": {
+    "demo-enter-1024": {
+      "cls": 0,
+      "firstMainChildTopBefore": 80,
+      "after": 80
+    },
+    "errors-1024": [],
+    "demo-enter-1440": {
+      "cls": 0,
+      "firstMainChildTopBefore": 80,
+      "after": 80
+    },
+    "perkeyKeyboard": {
+      "svgLabel": "Per-key color editor",
+      "svgRole": "group",
+      "svgTabIndex": null,
+      "focusableKeys": 80,
+      "keyRects": 242,
+      "tabStops": [
+        "button Disconnect @390,13",
+        "button[Import settings (JSON)]  @1356,12",
+        "button[Export settings (JSON)]  @1392,12",
+        "button Effects @10,96",
+        "button Per-key colors @10,134",
+        "button Real-time @10,172",
+        "button Music @10,210",
+        "button Screen @10,288",
+        "button Key mapping @10,326",
+        "button Macros @10,364",
+        "button Settings @10,402",
+        "button Profiles @10,480",
+        "button Activity log @10,848",
+        "button Read from keyboard @323,159",
+        "button Send to keyboard @515,159",
+        "button Paint @256,215",
+        "button Select @328,215",
+        "button Pick @406,215",
+        "button Erase @473,215",
+        "button  @1012,218",
+        "g[Esc, off] Esc @286,297",
+        "button Shades of a colour @804,697",
+        "button Match screen @932,697",
+        "button Red @269,772",
+        "button Purple @379,772",
+        "button Blue @489,772",
+        "button Green @599,772",
+        "button Orange @709,772",
+        "button Pink @819,772",
+        "button Ice @929,772",
+        "button Sunset @269,831",
+        "input  @269,866",
+        "button Mixed @273,493",
+        "button Row gradient @330,493",
+        "button Column gradient @428,493",
+        "button Zones @547,493",
+        "input  @269,562",
+        "input  @530,562",
+        "button  @995,546",
+        "button Shuffle @671,596"
+      ]
+    },
+    "paintStroke": {
+      "frames": 89,
+      "p50": 4.2,
+      "p95": 4.5,
+      "max": 12.6
+    },
+    "errors-1440": []
+  }
+}
