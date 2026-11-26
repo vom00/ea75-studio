@@ -46,7 +46,7 @@ send half of it, but nothing works reliably until the maker's app is closed.
 |---|---|
 | Effects | The 19 built-in effects + Off: color, rainbow, brightness, speed, direction, saved presets. Changes are previewed on screen and sent live |
 | Per-key colors | To-scale keyboard: brush, eraser, eyedropper, marquee select, zones, gradients across a selection; read the colors back from the keyboard; live preview on the keyboard before saving |
-| Real-time | Layered effects computed here and streamed to the keyboard (starlight, breathing, rainbow wave, …) on chosen keys |
+| Real-time | Layered effects computed here and streamed to the keyboard (starlight, breathing, rainbow wave, …) on chosen keys; **Follow OpenRGB**: the keyboard takes its colours from one of your OpenRGB devices, so it joins OpenRGB's lighting (needs the [bridge](bridge/README.md)) |
 | Music | Turns shared system audio or the microphone into rhythm or amplitude lighting |
 | Screen | 135 × 240 display: import GIF/PNG/JPG, frame editor (brush, eraser, text, grid, undo), per-frame delays, RGB565 preview, export GIF, upload; clock sync |
 | Key mapping | Main and Fn layers: keys, shortcuts, Windows actions, media, mouse, macros, multi-key, disable |

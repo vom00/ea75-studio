@@ -139,3 +139,37 @@ describe('spread keyboard colours over another device', () => {
     expect(spread(new Map(), 2)).toEqual([{ r: 0, g: 0, b: 0 }, { r: 0, g: 0, b: 0 }]);
   });
 });
+
+// ---- The keyboard follows an OpenRGB device (Phase 5c) ----
+import { followMap, zoneColors } from '../src/lib/openrgbFollow.ts';
+
+describe('keyboard follows an OpenRGB device', () => {
+  const red = { r: 255, g: 0, b: 0 };
+  const blue = { r: 0, g: 0, b: 255 };
+  const leftmost = [...ALL_KEYS].sort((a, b) => a.x - b.x)[0];
+  const rightmost = [...ALL_KEYS].sort((a, b) => b.x + b.w - (a.x + a.w))[0];
+  it('one LED colours every key', () => {
+    const m = followMap([red], 'across')!;
+    expect(m.size).toBe(ALL_KEYS.length);
+    expect([...m.values()].every((c) => c.r === 255 && c.g === 0 && c.b === 0)).toBe(true);
+  });
+  it('across: the first LEDs land on the left keys, the last on the right', () => {
+    const m = followMap([red, red, blue, blue], 'across')!;
+    expect(m.get(leftmost.led)).toEqual(red);
+    expect(m.get(rightmost.led)).toEqual(blue);
+  });
+  it('one colour: every key takes the average, and brightness scales it', () => {
+    const m = followMap([red, blue], 'one', 50)!;
+    expect(new Set([...m.values()].map((c) => `${c.r},${c.g},${c.b}`))).toEqual(new Set(['64,0,64']));
+  });
+  it('nothing to follow gives nothing, not black', () => {
+    expect(followMap([], 'across')).toBeNull();
+  });
+  it('picks one zone out of the device LED list', () => {
+    const colors = [red, blue, blue, red, red, red];
+    const zones = [{ leds: 1 }, { leds: 2 }, { leds: 3 }];
+    expect(zoneColors(colors, zones, 1)).toEqual([blue, blue]);
+    expect(zoneColors(colors, zones, 2)).toEqual([red, red, red]);
+    expect(zoneColors(colors, zones, -1)).toHaveLength(6);
+  });
+});

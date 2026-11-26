@@ -96,6 +96,7 @@ export function OpenRGBPanel() {
             </p>
           )}
           {demo && <p className="hint">Demo mode sends nothing, here too. Leave Demo mode to show colours on your devices.</p>}
+          <p className="hint">The other way round, the keyboard following one of these devices, is on the Real-time page under Follow OpenRGB.</p>
           <div className="btn-row">
             <Button tone="primary" icon={<Icon name="send" size={16} />} onClick={() => void show(plan(chosen))} disabled={busy || demo || chosen.length === 0}>
               Show keyboard colours

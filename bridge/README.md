@@ -44,7 +44,7 @@ The browser never sends packets. It calls a small JSON API, and the bridge build
 | 40 | REQUEST_PROTOCOL_VERSION | Agreeing a version: min(OpenRGB's, 5) |
 | 50 | SET_CLIENT_NAME | "EA75 Studio" in OpenRGB's client list |
 | 0 | REQUEST_CONTROLLER_COUNT | Listing devices |
-| 1 | REQUEST_CONTROLLER_DATA | Reading each device's name, modes, zones and colours |
+| 1 | REQUEST_CONTROLLER_DATA | Reading each device's name, modes, zones and colours, and the colours of the device the keyboard follows |
 | 1100 | RGBCONTROLLER_SETCUSTOMMODE | Switching a ticked device to its direct mode, only on "Show keyboard colours" |
 | 1050 | RGBCONTROLLER_UPDATELEDS | The colours to show, and the colours to put back |
 | 1101 | RGBCONTROLLER_UPDATEMODE | Putting a device's own mode back. Built only from a snapshot the bridge recorded itself (`restoreModePacket`), never from a request |
@@ -79,6 +79,7 @@ Any id not in either table is refused too.
   - "Give back" restores them and reads them back to check. Ctrl+C or a stop does the same.
 - **Repainting.** If another program keeps repainting a device (OpenRGB's Effects plugin, for example), the bridge
   reads that from two reads 250 ms apart and the panel says so.
+- **Following.** When the keyboard follows a device, the bridge only reads it. OpenRGB and the device stay as they are.
 - **One-time question.** The app asks once, in the browser, before the first colours go out.
 - **Demo mode** sends nothing.
 
@@ -91,6 +92,7 @@ Any id not in either table is refused too.
 | `POST /api/openrgb/disconnect` | Closes the OpenRGB connection |
 | `GET /api/openrgb/devices[?refresh=1]` | The device list. `refresh=1` reads it again |
 | `POST /api/openrgb/show` | `{items: [{key, colors: [[r,g,b], …]}]}`: records each device, then shows the colours |
+| `GET /api/openrgb/colors?key=` | One device's colours now, for the keyboard to follow (Real-time page). A read only; refuses the EA75 |
 | `POST /api/openrgb/give-back` | `{keys?}`: puts back the devices it changed (all if no keys) and checks the read-back |
 
 ## Test without OpenRGB

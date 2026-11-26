@@ -5,7 +5,7 @@
 // 127.0.0.1 only, answers only Host headers naming that address, and answers /api requests only from the app's own
 // pages (Origin check; POSTs must be JSON, so another site's page cannot send one without a preflight it will fail).
 // It changes a device only when the app asks it to show colours, remembers what each device showed before, and puts
-// that back on "Give back", on Ctrl+C, and when it is stopped.
+// that back on "Give back", on Ctrl+C, and when it is stopped. For the keyboard to follow a device it only reads.
 import http from 'node:http';
 import { createReadStream } from 'node:fs';
 import { readFile, stat } from 'node:fs/promises';
@@ -78,7 +78,7 @@ export function createBridge(o: BridgeOptions) {
     if (link?.connected) return;
     const l = new OpenRGB();
     l.onListChanged = () => note('OpenRGB says its device list changed.');
-    l.onClose = (why) => { if (link === l) { link = null; controllers = []; note(`Disconnected: ${why}.`); } };
+    l.onClose = (why) => { if (link === l) { link = null; controllers = []; following = null; note(`Disconnected: ${why}.`); } };
     try {
       await l.connect(o.openrgbPort);
     } catch (e) {
@@ -156,6 +156,23 @@ export function createBridge(o: BridgeOptions) {
     }
     if (results.some((x) => x.ok)) await refresh();
     return results;
+  }
+
+  /** The device the app last read colours from, so the log says once when the keyboard starts following it. */
+  let following: string | null = null;
+
+  /** One device's colours right now, for the keyboard to follow. A read (packet 1) only: nothing on the device changes. */
+  async function colors(key: string) {
+    const l = live();
+    if (listedGen !== l.listGeneration) await refresh();
+    const i = indexOf(key);
+    if (i < 0) throw new HttpError(404, 'OpenRGB no longer lists this device.');
+    const why = excludedReason(controllers[i]);
+    if (why) throw new HttpError(403, why);
+    const c = await l.controller(i);
+    if (deviceKey(c) !== key) { await refresh(); throw new HttpError(409, 'OpenRGB changed its device list; try again.'); }
+    if (following !== key) { following = key; note(`Reading ${c.name}'s colours for the keyboard to follow.`); }
+    return { key, name: c.name, colors: c.colors, zones: c.zones.map((z) => ({ name: z.name, leds: z.ledsCount })), at: Date.now() };
   }
 
   async function giveBack(keys?: string[]) {
@@ -256,7 +273,13 @@ export function createBridge(o: BridgeOptions) {
     switch (route) {
       case 'GET /api/status': send(res, 200, status()); return;
       case 'POST /api/openrgb/connect': await readJson(req); await connect(); send(res, 200, { status: status(), devices: await devices(false) }); return;
-      case 'POST /api/openrgb/disconnect': await readJson(req); link?.close(); link = null; controllers = []; note('Disconnected from OpenRGB.'); send(res, 200, { status: status() }); return;
+      case 'POST /api/openrgb/disconnect': await readJson(req); link?.close(); link = null; controllers = []; following = null; note('Disconnected from OpenRGB.'); send(res, 200, { status: status() }); return;
+      case 'GET /api/openrgb/colors': {
+        const key = url.searchParams.get('key');
+        if (!key) throw new HttpError(400, 'Which device? Add ?key=.');
+        send(res, 200, await colors(key));
+        return;
+      }
       case 'GET /api/openrgb/devices': send(res, 200, { devices: await devices(url.searchParams.get('refresh') === '1') }); return;
       case 'POST /api/openrgb/show': send(res, 200, { results: await push(parseItems(await readJson(req))), status: status() }); return;
       case 'POST /api/openrgb/give-back': {

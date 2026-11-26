@@ -111,6 +111,54 @@ Everything else is marked [unverified].
 - **Web app or PC app:** see [APP-SHAPE.md](APP-SHAPE.md). Recommended: install it as an app window served by the
   bridge. That works offline and needs no new dependency.
 
+## (c) Status: B2 built, the EA75 joins OpenRGB's lighting
+
+Your Phase 5 brief asked for a bridge "so the EA75 can join the OpenRGB lighting already set up on this PC". B1 sends
+the other way. This is the direction the brief asked for.
+
+- **What it is.**
+  - The Real-time page has a "Follow OpenRGB" panel. Choose an OpenRGB device, and the keyboard shows its colours in
+    place of the layers.
+  - Turn on "Run on keyboard" and they stream to the EA75 on the existing real-time path (`useStream`, 04 20 frames,
+    the same guard). Nothing new goes to the keyboard.
+  - When Spectrum Cycling moves the mouse, dock and board, the keyboard moves with them.
+- **Choices on the panel:**
+  - **Device.** Any device OpenRGB lists, except the EA75, which is never offered.
+  - **LEDs.** For a device with zones, all LEDs or one zone. The ASRock lists the 12 V header and three addressable
+    headers.
+  - **On the keys.** "Across the keys" runs the device's LEDs left to right over the keyboard. "One colour" uses
+    their average.
+  - Brightness and frames per second come from the page's Output panel.
+- **Bridge.** One new route, `GET /api/openrgb/colors?key=`. It reads that device with packet 1 and nothing else.
+  It refuses the EA75 and unknown keys, and logs once when the device being followed changes.
+- **Files.**
+  - New: `src/lib/openrgbFollow.ts` and `src/components/FollowPanel.tsx`.
+  - Changed: `src/pages/LivePage.tsx`, one hint line in `OpenRGBPanel.tsx`, `bridge/server.ts`.
+  - Nothing in `src/protocol`, `cli` or `analysis` changed.
+- **Results:**
+  - **Bridge:** 18/18 tests. The new test checks reads only, a change seen on the next read, and that the EA75 and
+    unknown keys are refused.
+  - **App:** 93/93 tests, with 5 new ones for the mapping. Typecheck clean. Build: main chunk 179.07 KB gzip
+    (+1.8 KB).
+  - **`check-follow.mjs`** (fake OpenRGB, Demo mode):
+    - every panel state;
+    - the preview moves with a device an effect keeps repainting;
+    - "Across" differs left to right, and "One colour" is even;
+    - Run on keyboard works, and the layers show as paused;
+    - turning the follow off goes back to the layers;
+    - axe 0, no errors, and the bridge only read.
+  - **`check-follow-live.mjs`** (your real OpenRGB, Demo mode, read only):
+    - The on-screen keyboard follows the Viper Ultimate's Spectrum Cycling, at 13 reads a second once settled.
+    - The ASRock's five LED choices are listed.
+    - Only reads were made. Each bridge read takes about 1–3 ms.
+  - **All pages:** axe has no serious or critical issues at 1024 and 1440, and there are no console errors.
+    Reduced-motion check clean.
+- **Not verified:**
+  - The real EA75 following OpenRGB has not been watched [unverified]. It uses the real-time path verified in Phase 4
+    of the build (`04 20` frames read back exactly), so it should match the preview.
+  - It runs only while the Real-time page is open, like every streamed effect here.
+  - It needs the bridge and OpenRGB's SDK server running.
+
 ## (a) A 3D keyboard preview, loaded only when asked for
 
 **What you get.** A "3D" switch on the Effects and Per-key pages. When it is on, the stage shows the keyboard

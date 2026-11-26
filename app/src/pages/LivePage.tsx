@@ -1,17 +1,23 @@
+import { useEffect } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Keyboard } from '../components/Keyboard.tsx';
 import { Button, Empty, PageHead, Panel, Select, Slider, Toggle } from '../components/ui.tsx';
 import { Icon } from '../components/icons.tsx';
 import { useDevice } from '../lib/device.ts';
 import { LIVE_EFFECTS, renderLive } from '../lib/effects.ts';
+import { FollowPanel } from '../components/FollowPanel.tsx';
+import { checkIfUsed, useOpenRGB } from '../lib/openrgb.ts';
+import { followFrame, startFollowing, useFollow } from '../lib/openrgbFollow.ts';
 import { editDoc, editUi, uid, useStore } from '../lib/store.ts';
 import type { LiveLayer } from '../lib/store.ts';
 import { useStream } from '../lib/useStream.ts';
 import { ZONES } from '../lib/zones.ts';
+import type { RGB } from '../protocol/packets.ts';
 import { KEYS } from '../protocol/layout.ts';
 
 const ALL = KEYS.map((k) => k.led);
 const DEFAULT_COLORS = ['#ff3d6e', '#ffb000', '#2ec5ff'];
+const DARK = new Map<number, RGB>();
 
 export function LivePage() {
   const calm = useReducedMotion(); // reduced motion: fades only, no movement or size change
@@ -19,8 +25,18 @@ export function LivePage() {
   const selection = useStore((s) => s.ui.selection);
   const { conn } = useDevice();
   const connected = conn.kind === 'connected';
-  const render = (t: number) => renderLive(live.layers, t, live.brightness);
-  const stream = useStream({ render, fps: live.fps });
+  const orgb = useOpenRGB();
+  const fs = useFollow((s) => s.settings);
+  const followName = useFollow((s) => (s.reading && s.reading.key === s.settings.key ? s.reading.name : null));
+  const following = fs.on && orgb.phase === 'connected' && !!fs.key;
+  // While following, the keyboard shows the OpenRGB device instead of the layers. Until the first read arrives the
+  // preview stays dark and nothing is streamed.
+  const streamRender = (t: number) => (following ? followFrame(live.brightness) : renderLive(live.layers, t, live.brightness));
+  const render = (t: number) => streamRender(t) ?? DARK;
+  const stream = useStream({ render: streamRender, fps: live.fps });
+
+  useEffect(() => { if (orgb.phase === 'idle') checkIfUsed(); }, []);
+  useEffect(() => (following ? startFollowing(live.fps) : undefined), [following, live.fps]);
 
   const setLive = (patch: Partial<typeof live>, group?: string) => editDoc((d) => ({ ...d, live: { ...d.live, ...patch } }), group);
   const setLayer = (id: string, patch: Partial<LiveLayer>, group?: string) =>
@@ -45,7 +61,12 @@ export function LivePage() {
           title="Real-time lighting"
           lead="Effects computed here and sent to the keyboard many times a second. They run only while this page is open; the keyboard goes back to its saved lighting when you stop."
           actions={
-            <Toggle label={stream.on ? 'Running on keyboard' : 'Run on keyboard'} checked={stream.on} onChange={stream.set} disabled={!connected || live.layers.length === 0} />
+            <Toggle
+              label={stream.on ? 'Running on keyboard' : 'Run on keyboard'}
+              checked={stream.on}
+              onChange={stream.set}
+              disabled={!connected || (following ? !followName : live.layers.length === 0)}
+            />
           }
         />
         <div className="stage">
@@ -58,9 +79,13 @@ export function LivePage() {
               if (mode === 'replace') editUi({ selection: leds });
               else { leds.forEach((l) => (mode === 'toggle' && cur.has(l) ? cur.delete(l) : cur.add(l))); editUi({ selection: [...cur] }); }
             }}
-            label="Real-time lighting preview"
+            label={following ? 'Keyboard following an OpenRGB device' : 'Real-time lighting preview'}
           />
-          {stream.on && <p className="stage-note live"><span className="live-dot" /> Streaming to the keyboard at up to {live.fps} frames a second.</p>}
+          {stream.on && (
+            <p className="stage-note live">
+              <span className="live-dot" /> {following && followName ? `Following ${followName}. ` : ''}Streaming to the keyboard at up to {live.fps} frames a second.
+            </p>
+          )}
         </div>
         <Panel title="Pick keys for a layer">
           <div className="chip-row">
@@ -74,10 +99,12 @@ export function LivePage() {
       </div>
 
       <aside className="col-side">
+        <FollowPanel />
         <Panel
           title="Layers"
           actions={<Button small onClick={addLayer} icon={<Icon name="plus" size={14} />}>{selection.length ? `Add (${selection.length} keys)` : 'Add (all keys)'}</Button>}
         >
+          {following && <p className="hint">Paused while the keyboard follows OpenRGB.</p>}
           {live.layers.length === 0 && <Empty>Add a layer, choose an effect, and press <b>Run on keyboard</b>.</Empty>}
           <AnimatePresence initial={false}>
             {live.layers.map((l, i) => {

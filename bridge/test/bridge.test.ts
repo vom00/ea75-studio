@@ -205,3 +205,31 @@ test("a device that something else keeps repainting is flagged (like OpenRGB's E
   await bridge.stop();
   await fake.close();
 });
+
+test('colors: reads one device for the keyboard to follow, sends only reads, refuses the EA75 and unknown keys', async () => {
+  const t = await setup(4);
+  const { json } = await call(t.port, 'POST', '/api/openrgb/connect', {});
+  const [strip, , ea75] = json.devices;
+  const sentBefore = t.fake.state.received.length;
+
+  const r = await call(t.port, 'GET', `/api/openrgb/colors?key=${encodeURIComponent(strip.key)}`);
+  assert.equal(r.status, 200, r.text);
+  assert.equal(r.json.name, 'Strip');
+  assert.deepEqual(r.json.colors, t.fake.state.devices[0].colors);
+  assert.deepEqual(r.json.zones, [{ name: 'Strip', leds: 5 }]);
+
+  // A change in OpenRGB shows up on the next read.
+  t.fake.state.devices[0].colors = Array.from({ length: 5 }, () => [9, 8, 7]);
+  const r2 = await call(t.port, 'GET', `/api/openrgb/colors?key=${encodeURIComponent(strip.key)}`);
+  assert.deepEqual(r2.json.colors[0], [9, 8, 7]);
+
+  assert.equal((await call(t.port, 'GET', `/api/openrgb/colors?key=${encodeURIComponent(ea75.key)}`)).status, 403);
+  assert.equal((await call(t.port, 'GET', '/api/openrgb/colors?key=nope')).status, 404);
+  assert.equal((await call(t.port, 'GET', '/api/openrgb/colors')).status, 400);
+
+  const sent = t.fake.state.received.slice(sentBefore).map((p) => p.id);
+  assert.ok(sent.length > 0 && sent.every((id) => id === 1 || id === 0), `only reads: ${sent}`);
+  const log = (await call(t.port, 'GET', '/api/status')).json.events.map((e: any) => e.text);
+  assert.equal(log.filter((x: string) => x.startsWith('Reading Strip')).length, 1, 'logged once, not per read');
+  await t.done();
+});
