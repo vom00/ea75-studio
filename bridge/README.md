@@ -108,3 +108,13 @@ node server.ts --openrgb-port 6799
 
 `npm test` runs the codec and bridge tests against the fake server. The tests check every packet the bridge sent.
 `npm run typecheck` uses the app's TypeScript.
+
+## Tried against the real OpenRGB
+
+On 2026-11-26 it ran read only against OpenRGB on this PC:
+- The server answered protocol 6, and the bridge used 5.
+- It read three devices.
+- It flagged all three as repainted by the Effects plugin.
+- It sent only packets 40, 50, 0 and 1.
+
+`node design/tools/check-openrgb-live.mjs` repeats that look through the Settings panel without sending anything.

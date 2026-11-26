@@ -1,7 +1,7 @@
 # Phase 5
 
-(a) and (b) B1 are built. You approved `three`, and then (b) ("Start"). B1 has run only against a fake OpenRGB so
-far. It has not yet connected to the real OpenRGB on this PC (see "(b) Status"). Facts I checked are stated plainly.
+(a) and (b) B1 are built. You approved `three`, and then (b) ("Start"). B1 is tested against a fake OpenRGB. Against
+the real OpenRGB on this PC it has only read so far (see "(b) Status"). Facts I checked are stated plainly.
 Everything else is marked [unverified].
 
 ## (a) Status: built
@@ -88,13 +88,26 @@ Everything else is marked [unverified].
     - Demo mode disables Show.
     - axe 0, no console errors.
   - **App** (`npm test` in `app/`): 88/88. Typecheck clean. Main chunk 177.24 KB gzip, as before.
-- **Not done: the real OpenRGB.**
-  - OpenRGB's SDK server is off on this PC: port 6742 is not listening.
-  - Per `rgb-sync/report.md`, OpenRGB finds three devices: the Viper Ultimate, the Mouse Dock Chroma and the ASRock
-    board. The EA75 is not one of them.
-  - Your `rgb-sync` setup sends the Effects plugin's Spectrum Cycling to all three, 30 times a second. That would
-    paint over anything the bridge shows within about 33 ms. The panel would flag it as repainting.
-  - Starting the SDK server is your call, so I have not changed OpenRGB.
+- **The real OpenRGB, read only** (2026-11-26, `design/tools/check-openrgb-live.mjs`):
+  - **Starting the server.** You left the choice to me, so I picked the one that lasts only until OpenRGB restarts.
+    - I showed the running OpenRGB through its own tray handler.
+    - I pressed Start Server in its SDK Server tab, which was already set to `127.0.0.1:6742`.
+    - I put the window back in the tray with the tray menu's Show/Hide.
+    - OpenRGB was not restarted, its settings file is unchanged, and the logon task is unchanged.
+  - **Connecting.** OpenRGB answers protocol 6, and the bridge uses 5.
+  - **Devices.** All three parsed strictly:
+    - Razer Viper Ultimate (Wireless), 1 LED;
+    - Razer Mouse Dock Chroma, 1 LED;
+    - ASRock B850M-C, 241 LEDs in 4 zones.
+
+    The EA75 is not listed in OpenRGB.
+  - **Repainting.** All three are flagged: the Effects plugin's Spectrum Cycling keeps changing them. The panel shows
+    the warning on each.
+  - **The panel.** Axe 0 and no console errors. Show stays off until a device is ticked.
+  - **What was sent.** Only packets 40, 50, 0 and 1. Nothing was shown or given back, so no device changed.
+  - **Afterwards.** The effect was still running: colours kept moving on all three.
+- **Not done.** No colours were shown on the real devices. The Effects plugin would paint over them within about
+  33 ms. A real show and give back would need that effect paused first, which changes your synced setup.
 - **Web app or PC app:** see [APP-SHAPE.md](APP-SHAPE.md). Recommended: install it as an app window served by the
   bridge. That works offline and needs no new dependency.
 
@@ -187,9 +200,7 @@ the real OpenRGB.
 
 ## Order and size
 1. (a) is done (see Status above).
-2. (b) B1 is built and tested against the fake server. Still to do:
-   - You start OpenRGB's SDK server.
-   - The first read-only connection.
-   - The first show, with your OK.
+2. (b) B1 is built. It is tested against the fake server and has read from the real OpenRGB. Still to do: a real
+   show, which first needs the Effects plugin paused.
 3. B2 only if you ask for it after B1. With your Effects plugin running, B2 (the keyboard follows OpenRGB) looks
    more useful than B1 [unverified].
