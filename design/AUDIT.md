@@ -1,6 +1,6 @@
 # Phase 1 audit: the app as it is before the design pass
 
-Captured 2026-11-26 on branch `design-pass`, from baseline commit `a910da0`, in Demo mode.
+Captured 2026-11-26 on branch `design-pass`, from baseline commit `0175d31`, in Demo mode.
 
 - **Browser:** headless Chrome driven by playwright-core 1.58.2.
 - **Accessibility scan:** axe-core 4.14.0, run at 1440 px on every page.
