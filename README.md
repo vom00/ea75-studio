@@ -43,9 +43,14 @@ powershell -ExecutionPolicy Bypass -File deploy\install.ps1
 
 It builds the app and copies it, with the bridge, to `%LOCALAPPDATA%\Programs\EA75 Studio`. It also adds two things:
 
-- **A logon task, "EA75 Studio bridge".** It starts the bridge with no window on http://127.0.0.1:5176, for you
-  only, without admin rights.
-- **A Start menu entry, "EA75 Studio".** It opens the app in its own Chrome window.
+- **A task, "EA75 Studio bridge".** It runs the bridge with no window on http://127.0.0.1:5176, for you only,
+  without admin rights. Nothing starts at logon: the bridge starts when you open the app. Add `-AutoStart` to the
+  install command to also start it at every logon. Once started, it keeps running (about 20 MB, idle) until you
+  sign out.
+- **A Start menu entry, "EA75 Studio".** It starts the bridge if it isn't running, then opens the app in its own
+  Chrome (or Edge) window.
+
+The keyboard keeps everything you send it, so none of this needs to run for your settings to work.
 
 Run the same command again after a change to update the installed copy. To remove all of it:
 
